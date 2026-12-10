@@ -3,7 +3,7 @@ import streamlit as st
 
 st.set_page_config(page_title="Multibagger Early Detector", page_icon="🌱", layout="wide")
 
-render_hero("🌱 MULTIBAGGER EARLY DETECTOR", "A dedicated full-NSE early-stage screening workspace")
+
 
 st.info("This page is currently a placeholder in the supplied project. No multibagger detection engine or screening rules were present in the uploaded source, so no results are fabricated here.")
 st.markdown("### Planned modules")
