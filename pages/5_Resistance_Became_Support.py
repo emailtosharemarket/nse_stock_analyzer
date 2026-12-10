@@ -74,12 +74,16 @@ with col2:
         key="rbs_start_date"
     )
 
+
+
+end_date = date.today()
+
 with col3:
-    st.text_input(
-        "END DATE (AUTO)",
-        value=end_date.strftime("%d-%m-%Y"),
-        disabled=True,
-        key="rbs_end_date_display"
+    end_date = st.date_input(
+        "END DATE",
+        value=date.today(),
+        key="rbs_end_date"
+    )
     )
 
 col4, col5, col6 = st.columns([1, 1, 1])
