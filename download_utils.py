@@ -19,4 +19,4 @@ def download_filename(original_filename):
         "%d%m%Y%H%M%S"
     )
 
-    return f"{name}_{timestamp}{extension}"
+    return f"{name}_{timestamp}_{extension}"
