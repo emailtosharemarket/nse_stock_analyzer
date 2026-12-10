@@ -2,6 +2,7 @@
 # ============================================================
 # NSE STOCK ANALYZER
 # Central App + Horizontal Top Navigation
+# Global Download Filename System
 # Developed by SUJOY ROY
 # ============================================================
 
@@ -9,6 +10,8 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
+
+import os
 
 from datetime import datetime, timedelta
 from nselib import capital_market
@@ -29,15 +32,34 @@ st.set_page_config(
 
 
 # ============================================================
-# 2. ANALYZER DATA FETCHING
+# 2. GLOBAL DOWNLOAD FILENAME SYSTEM
+# ============================================================
+
+def download_filename(original_filename):
+
+    name, extension = os.path.splitext(
+        original_filename
+    )
+
+    timestamp = datetime.now().strftime(
+        "%d%m%Y%H%M%S"
+    )
+
+    return f"{name}_{timestamp}{extension}"
+
+
+# ============================================================
+# 3. ANALYZER DATA FETCHING
 # ============================================================
 
 def fetch_nse_data(symbol):
 
     today = datetime.now().date()
+
     start_date = today - timedelta(days=190)
 
     all_data = []
+
     current_start = start_date
 
     while current_start <= today:
@@ -47,8 +69,13 @@ def fetch_nse_data(symbol):
             today
         )
 
-        from_date = current_start.strftime("%d-%m-%Y")
-        to_date = current_end.strftime("%d-%m-%Y")
+        from_date = current_start.strftime(
+            "%d-%m-%Y"
+        )
+
+        to_date = current_end.strftime(
+            "%d-%m-%Y"
+        )
 
         try:
 
@@ -59,7 +86,10 @@ def fetch_nse_data(symbol):
             )
 
             if temp is not None and not temp.empty:
-                all_data.append(temp.copy())
+
+                all_data.append(
+                    temp.copy()
+                )
 
         except Exception as exc:
 
@@ -68,9 +98,12 @@ def fetch_nse_data(symbol):
                 f"{from_date} to {to_date}: {exc}"
             )
 
-        current_start = current_end + timedelta(days=1)
+        current_start = (
+            current_end + timedelta(days=1)
+        )
 
     if not all_data:
+
         return pd.DataFrame()
 
     df = pd.concat(
@@ -95,7 +128,7 @@ def fetch_nse_data(symbol):
 
 
 # ============================================================
-# 3. ANALYZER PAGE
+# 4. ANALYZER PAGE
 # ============================================================
 
 def analyzer_page():
@@ -109,30 +142,40 @@ def analyzer_page():
     # SIGNAL LOGIC
     # --------------------------------------------------------
 
-    st.markdown("### 📌 Signal Logic")
+    st.markdown(
+        "### 📌 Signal Logic"
+    )
 
     c1, c2, c3, c4 = st.columns(4)
 
     with c1:
+
         st.success("🟢 JACKPOT")
+
         st.caption(
             "Delivery above average + ACTION above average"
         )
 
     with c2:
+
         st.warning("🟡 ACC (G-LZ)")
+
         st.caption(
             "Delivery above average + ACTION below average"
         )
 
     with c3:
+
         st.error("🔴 BR (G-HZ)")
+
         st.caption(
             "Delivery below average + ACTION above average"
         )
 
     with c4:
+
         st.info("⚪ NA")
+
         st.caption(
             "Delivery below average + ACTION below average"
         )
@@ -141,7 +184,9 @@ def analyzer_page():
     # STOCK INPUT
     # --------------------------------------------------------
 
-    st.markdown("### 🔎 Stock Analysis")
+    st.markdown(
+        "### 🔎 Stock Analysis"
+    )
 
     NAME = st.text_input(
         "Enter NSE Stock Symbol",
@@ -219,6 +264,7 @@ def analyzer_page():
             return
 
         latest_nse_date = df["Date"].max()
+
         oldest_nse_date = df["Date"].min()
 
         st.info(
@@ -513,7 +559,7 @@ def analyzer_page():
             "ACTION vs Avg",
             (
                 f"{current['%chngACT']:.2f}%"
-                if pd.notna(current["%chngACT"])
+                if pd.notna(current['%chngACT'])
                 else "N/A"
             )
         )
@@ -522,7 +568,7 @@ def analyzer_page():
             "DEL vs Avg",
             (
                 f"{current['%chngDEL']:.2f}%"
-                if pd.notna(current["%chngDEL"])
+                if pd.notna(current['%chngDEL'])
                 else "N/A"
             )
         )
@@ -817,21 +863,17 @@ def analyzer_page():
 
 
 # ============================================================
-# 4. GLOBAL THEME
+# 5. GLOBAL THEME
 # ============================================================
 
 apply_theme()
 
 
 # ============================================================
-# 5. CENTRAL HORIZONTAL NAVIGATION
+# 6. CENTRAL HORIZONTAL NAVIGATION
 # ============================================================
 
 pages = [
-
-    # --------------------------------------------------------
-    # HOME / MAIN ANALYZER
-    # --------------------------------------------------------
 
     st.Page(
         analyzer_page,
@@ -840,19 +882,13 @@ pages = [
         default=True
     ),
 
-    # --------------------------------------------------------
-    # STOCK NEWS INTELLIGENCE - NEW MODULE
-    # --------------------------------------------------------
+    # NEW NEWS MODULE
 
     st.Page(
         "pages/9_Stock_News_Analyzer.py",
         title="News",
         icon="📰"
     ),
-
-    # --------------------------------------------------------
-    # EXISTING MODULES
-    # --------------------------------------------------------
 
     st.Page(
         "pages/2_Stock_Scanner.py",
@@ -900,7 +936,7 @@ pages = [
 
 
 # ============================================================
-# 6. RUN HORIZONTAL NAVIGATION
+# 7. RUN NAVIGATION
 # ============================================================
 
 pg = st.navigation(
@@ -912,6 +948,6 @@ pg.run()
 
 
 # ============================================================
-# END OF NSE STOCK ANALYZER
+# END OF APPLICATION
 # DEVELOPED BY SUJOY ROY
 # ============================================================
