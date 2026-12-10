@@ -23,8 +23,7 @@ st.set_page_config(
     layout="wide"
 )
 
-apply_theme()
-render_navigation()
+
 
 
 # ============================================================
