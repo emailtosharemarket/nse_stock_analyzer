@@ -1,6 +1,7 @@
 
 import os
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 
 def download_filename(original_filename):
@@ -9,7 +10,12 @@ def download_filename(original_filename):
         original_filename
     )
 
-    timestamp = datetime.now().strftime(
+    # Get current Indian Standard Time
+    indian_time = datetime.now(
+        ZoneInfo("Asia/Kolkata")
+    )
+
+    timestamp = indian_time.strftime(
         "%d%m%Y%H%M%S"
     )
 
