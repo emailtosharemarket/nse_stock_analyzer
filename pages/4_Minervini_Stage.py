@@ -45,24 +45,27 @@ st.markdown(
 # SIDEBAR
 # ============================================================
 
-st.sidebar.header("⚙️ Analysis Settings")
+with st.popover("⚙️ Settings", use_container_width=False):
+    st.markdown("### Analysis Settings")
+    symbol = st.text_input(
+        "NSE Stock Symbol",
+        value="CCL",
+        key="minervini_symbol",
+    ).strip().upper()
 
-symbol = st.sidebar.text_input(
-    "NSE Stock Symbol",
-    value="CCL"
-).strip().upper()
+    period = st.selectbox(
+        "Historical Period",
+        ["1y", "2y", "3y", "5y", "10y"],
+        index=1,
+        key="minervini_period",
+    )
 
-period = st.sidebar.selectbox(
-    "Historical Period",
-    ["1y", "2y", "3y", "5y", "10y"],
-    index=1
-)
-
-analyze = st.sidebar.button(
-    "🔍 ANALYZE STOCK",
-    type="primary",
-    use_container_width=True
-)
+    analyze = st.button(
+        "🔍 ANALYZE STOCK",
+        type="primary",
+        use_container_width=True,
+        key="minervini_analyze",
+    )
 
 
 # ============================================================
