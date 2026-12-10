@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 
 import streamlit as st
 
-from ui_theme import apply_theme, render_navigation, render_hero
+
 
 st.set_page_config(
     page_title="RSI 14 Backtesting",
@@ -24,8 +24,6 @@ st.set_page_config(
     layout="wide"
 )
 
-apply_theme()
-render_navigation()
 
 st.title("📈 RSI 14 Crossover Backtesting Strategy")
 st.caption("BUY: RSI(14) crosses above 50 | SELL: RSI(14) crosses below 40")
