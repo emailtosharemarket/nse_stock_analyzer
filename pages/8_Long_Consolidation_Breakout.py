@@ -80,8 +80,17 @@ with scan_tab:
     with left:
         scan_scope = st.radio("Universe", ["Full NSE EQ", "Enter symbols"], index=0)
     with right:
-        manual_symbols = st.text_input("Symbols (only for Enter symbols)", "RELIANCE,TCS,INFY,HDFCBANK,ICICIBANK")
-    run_scan = st.button("🚀 RUN FULL NSE SCAN", type="primary", use_container_width=True)
+    manual_symbols = st.text_input(
+        "Symbols (only for Enter symbols)",
+        value="RELIANCE,TCS,INFY,HDFCBANK,ICICIBANK",
+        placeholder="RELIANCE,TCS,INFY,HDFCBANK,ICICIBANK"
+    )
+
+run_scan = st.button(
+    "🚀 RUN FULL NSE SCAN",
+    type="primary",
+    use_container_width=True
+)
 
     if run_scan:
         try:
