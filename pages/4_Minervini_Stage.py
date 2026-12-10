@@ -1,7 +1,7 @@
+
 # ============================================================
 # 📊 MINERVINI / WEINSTEIN STAGE ANALYZER
-# ============================================================
-# 👤 Developed by SUJOY ROY
+# Developed by SUJOY ROY
 # ============================================================
 
 import streamlit as st
@@ -12,25 +12,15 @@ import yfinance as yf
 
 
 # ============================================================
-# PAGE CONFIG
-# ============================================================
-
-
-
-st.set_page_config(
-    page_title="Minervini Stage Analyzer",
-    page_icon="📊",
-    layout="wide"
-)
-
-
-
-
-# ============================================================
 # TITLE
 # ============================================================
 
 st.title("📊 Minervini / Weinstein Stage Analyzer")
+
+st.caption(
+    "NSE Stock Analysis • Weekly Price Data • "
+    "30-Week Moving Average • Stage 1–4 Classification"
+)
 
 st.markdown(
     """
@@ -41,30 +31,38 @@ st.markdown(
 
 
 # ============================================================
-# SIDEBAR
+# ANALYSIS SETTINGS
 # ============================================================
 
-with st.popover("⚙️ Settings", use_container_width=False):
-    st.markdown("### Analysis Settings")
-    symbol = st.text_input(
-        "NSE Stock Symbol",
-        value="CCL",
-        key="minervini_symbol",
-    ).strip().upper()
+with st.expander("⚙️ Analysis Settings", expanded=True):
 
-    period = st.selectbox(
-        "Historical Period",
-        ["1y", "2y", "3y", "5y", "10y"],
-        index=1,
-        key="minervini_period",
-    )
+    col1, col2, col3 = st.columns([2, 1, 1])
 
-    analyze = st.button(
-        "🔍 ANALYZE STOCK",
-        type="primary",
-        use_container_width=True,
-        key="minervini_analyze",
-    )
+    with col1:
+        symbol = st.text_input(
+            "NSE Stock Symbol",
+            value="CCL",
+            placeholder="Example: RELIANCE, TCS, INFY, CCL",
+            key="minervini_symbol"
+        ).strip().upper()
+
+    with col2:
+        period = st.selectbox(
+            "Historical Period",
+            ["1y", "2y", "3y", "5y", "10y"],
+            index=1,
+            key="minervini_period"
+        )
+
+    with col3:
+        st.write("")
+        st.write("")
+        analyze = st.button(
+            "🔍 ANALYZE STOCK",
+            type="primary",
+            use_container_width=True,
+            key="minervini_analyze"
+        )
 
 
 # ============================================================
@@ -72,28 +70,11 @@ with st.popover("⚙️ Settings", use_container_width=False):
 # ============================================================
 
 def get_close(data):
-    """
-    Safely extracts Close price from yfinance data.
 
-    Handles:
-    - Normal DataFrame
-    - MultiIndex DataFrame
-    - One-column DataFrame
-    - 2-D numpy array
-    - 1-D Series
-    """
-
-    if data is None:
-        return None
-
-    if data.empty:
+    if data is None or data.empty:
         return None
 
     try:
-
-        # ====================================================
-        # CASE 1 — MultiIndex columns
-        # ====================================================
 
         if isinstance(data.columns, pd.MultiIndex):
 
@@ -112,25 +93,22 @@ def get_close(data):
             if not close_positions:
                 return None
 
-            close_data = data.iloc[
-                :,
-                close_positions[0]
-            ]
-
-        # ====================================================
-        # CASE 2 — Normal columns
-        # ====================================================
+            close_data = data.iloc[:, close_positions[0]]
 
         else:
 
-            if "Close" not in data.columns:
+            close_column = next(
+                (
+                    col for col in data.columns
+                    if str(col).strip().lower() == "close"
+                ),
+                None
+            )
+
+            if close_column is None:
                 return None
 
-            close_data = data["Close"]
-
-        # ====================================================
-        # CASE 3 — DataFrame
-        # ====================================================
+            close_data = data[close_column]
 
         if isinstance(close_data, pd.DataFrame):
 
@@ -139,25 +117,13 @@ def get_close(data):
 
             close_data = close_data.iloc[:, 0]
 
-        # ====================================================
-        # CASE 4 — Convert to numpy
-        # ====================================================
-
         values = np.asarray(
             close_data,
             dtype="float64"
         ).reshape(-1)
 
-        # ====================================================
-        # Make sure length matches index
-        # ====================================================
-
         if len(values) != len(data.index):
             return None
-
-        # ====================================================
-        # Create guaranteed 1-D Series
-        # ====================================================
 
         result = pd.Series(
             values,
@@ -169,9 +135,7 @@ def get_close(data):
         result = result.replace(
             [np.inf, -np.inf],
             np.nan
-        )
-
-        result = result.dropna()
+        ).dropna()
 
         return result
 
@@ -195,29 +159,15 @@ def prepare_data(data):
     if close is None or close.empty:
         return pd.DataFrame()
 
-    # ========================================================
-    # Create clean DataFrame
-    # ========================================================
-
-    stock = pd.DataFrame(
-        {
-            "Close": close
-        }
-    )
-
-    # ========================================================
-    # Date index
-    # ========================================================
+    stock = pd.DataFrame({
+        "Close": close
+    })
 
     stock.index = pd.to_datetime(
         stock.index
     )
 
     stock = stock.sort_index()
-
-    # ========================================================
-    # 30-WEEK MOVING AVERAGE
-    # ========================================================
 
     stock["MA30"] = (
         stock["Close"]
@@ -228,36 +178,17 @@ def prepare_data(data):
         .mean()
     )
 
-    # ========================================================
-    # MA SLOPE
-    # ========================================================
-
     stock["MA_Slope"] = (
-        stock["MA30"]
-        .diff()
+        stock["MA30"].diff()
     )
-
-    # ========================================================
-    # MA SLOPE %
-    # ========================================================
 
     stock["MA_Slope_%"] = (
-        stock["MA30"]
-        .pct_change()
-        * 100
+        stock["MA30"].pct_change() * 100
     )
 
-    # ========================================================
-    # PRICE VS MA %
-    # ========================================================
-
     stock["Price_vs_MA_%"] = (
-        (
-            stock["Close"]
-            - stock["MA30"]
-        )
-        /
-        stock["Close"]
+        (stock["Close"] - stock["MA30"])
+        / stock["Close"]
         * 100
     )
 
@@ -277,50 +208,34 @@ def classify_stage(row):
     if pd.isna(ma) or pd.isna(slope):
         return "Indeterminate"
 
-    # ========================================================
     # STAGE 1 — BASING
-    # ========================================================
 
     if (
         abs(slope) < 0.1
         and abs(price - ma) < 0.05 * price
     ):
-
         return "Stage 1: Basing"
 
-    # ========================================================
     # STAGE 2 — ADVANCING
-    # ========================================================
 
     if (
         slope >= 0.1
         and price > ma
     ):
-
         return "Stage 2: Advancing"
 
-    # ========================================================
     # STAGE 4 — DECLINING
-    # ========================================================
 
     if (
         slope <= -0.1
         and price < ma
     ):
-
         return "Stage 4: Declining"
 
-    # ========================================================
     # STAGE 3 — TOPPING
-    # ========================================================
 
     if abs(slope) < 0.1:
-
         return "Stage 3: Topping"
-
-    # ========================================================
-    # INDETERMINATE
-    # ========================================================
 
     return "Indeterminate"
 
@@ -336,7 +251,6 @@ def show_stage(stage):
         st.info(
             """
             ## 🔵 STAGE 1
-
             ### Basing / Accumulation
 
             **Classification:** Stage 1: Basing
@@ -348,7 +262,6 @@ def show_stage(stage):
         st.success(
             """
             ## 🟢 STAGE 2
-
             ### Advancing / Uptrend
 
             **Classification:** Stage 2: Advancing
@@ -360,7 +273,6 @@ def show_stage(stage):
         st.warning(
             """
             ## 🟠 STAGE 3
-
             ### Topping / Distribution
 
             **Classification:** Stage 3: Topping
@@ -372,7 +284,6 @@ def show_stage(stage):
         st.error(
             """
             ## 🔴 STAGE 4
-
             ### Declining / Downtrend
 
             **Classification:** Stage 4: Declining
@@ -384,7 +295,6 @@ def show_stage(stage):
         st.info(
             """
             ## ⚪ INDETERMINATE
-
             ### No clear stage
 
             The current conditions do not satisfy
@@ -394,14 +304,27 @@ def show_stage(stage):
 
 
 # ============================================================
+# DOWNLOAD FUNCTION
+# ============================================================
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def download_weekly_data(ticker, selected_period):
+
+    return yf.download(
+        ticker,
+        period=selected_period,
+        interval="1wk",
+        auto_adjust=False,
+        progress=False,
+        threads=False
+    )
+
+
+# ============================================================
 # MAIN ANALYSIS
 # ============================================================
 
 if analyze:
-
-    # ========================================================
-    # CHECK SYMBOL
-    # ========================================================
 
     if not symbol:
 
@@ -413,118 +336,71 @@ if analyze:
 
     ticker = symbol + ".NS"
 
-    # ========================================================
-    # DOWNLOAD WEEKLY DATA
-    # ========================================================
-
-    st.info(
-        f"📥 Downloading weekly data for **{symbol}**..."
-    )
-
     try:
 
-        data = yf.download(
-            ticker,
-            period=period,
-            interval="1wk",
-            auto_adjust=False,
-            progress=False,
-            threads=False
-        )
+        with st.spinner(
+            f"📥 Downloading weekly data for {symbol}..."
+        ):
+
+            data = download_weekly_data(
+                ticker,
+                period
+            )
 
     except Exception as e:
 
         st.error(
-            f"❌ Download failed: {e}"
+            f"Download failed: {e}"
         )
 
         st.stop()
-
-    # ========================================================
-    # CHECK DATA
-    # ========================================================
 
     if data is None or data.empty:
 
         st.error(
-            f"""
-            ❌ No data found for **{symbol}**.
-
-            Please check the NSE stock symbol.
-            """
+            f"No data found for {symbol}. "
+            "Please check the NSE stock symbol."
         )
 
         st.stop()
-
-    # ========================================================
-    # PREPARE DATA
-    # ========================================================
 
     stock = prepare_data(data)
 
     if stock.empty:
 
         st.error(
-            "❌ Unable to prepare stock data."
+            "Unable to prepare stock data."
         )
 
         st.stop()
-
-    # ========================================================
-    # CLASSIFY STAGE
-    # ========================================================
 
     stock["Stage"] = stock.apply(
         classify_stage,
         axis=1
     )
 
-    # ========================================================
-    # VALID DATA
-    # ========================================================
-
     valid = stock.dropna(
-        subset=["MA30"]
+        subset=["MA30", "MA_Slope"]
     ).copy()
 
     if valid.empty:
 
         st.error(
-            """
-            ❌ Not enough weekly data to calculate
-            the 30-week moving average.
-            """
+            "Not enough weekly data to calculate "
+            "the 30-week moving average."
         )
 
         st.stop()
-
-    # ========================================================
-    # LATEST DATA
-    # ========================================================
 
     latest = valid.iloc[-1]
 
     latest_date = valid.index[-1]
 
-    close = float(
-        latest["Close"]
-    )
-
-    ma30 = float(
-        latest["MA30"]
-    )
-
-    slope = float(
-        latest["MA_Slope"]
-    )
-
-    slope_pct = float(
-        latest["MA_Slope_%"]
-    )
-
-    price_vs_ma = float(
-        latest["Price_vs_MA_%"]
-    )
+    close = float(latest["Close"])
+    ma30 = float(latest["MA30"])
+    slope = float(latest["MA_Slope"])
+    slope_pct = float(latest["MA_Slope_%"])
+    price_vs_ma = float(latest["Price_vs_MA_%"])
 
     stage = latest["Stage"]
 
@@ -540,62 +416,46 @@ if analyze:
 
     show_stage(stage)
 
-    # ========================================================
-    # LATEST DATE
-    # ========================================================
-
     st.caption(
         f"📅 Latest weekly data: "
         f"**{latest_date.strftime('%d-%m-%Y')}**"
     )
 
     # ========================================================
-    # CURRENT TECHNICAL DATA
+    # TECHNICAL METRICS
     # ========================================================
 
-    st.markdown(
-        "### 📊 Current Technical Data"
-    )
+    st.markdown("### 📊 Current Technical Data")
 
     c1, c2, c3, c4, c5 = st.columns(5)
 
-    with c1:
+    c1.metric(
+        "Weekly Close",
+        f"₹{close:,.2f}"
+    )
 
-        st.metric(
-            "Weekly Close",
-            f"₹{close:,.2f}"
-        )
+    c2.metric(
+        "30-Week MA",
+        f"₹{ma30:,.2f}"
+    )
 
-    with c2:
+    c3.metric(
+        "MA Slope",
+        f"{slope:.3f}"
+    )
 
-        st.metric(
-            "30-Week MA",
-            f"₹{ma30:,.2f}"
-        )
+    c4.metric(
+        "MA Slope %",
+        f"{slope_pct:.2f}%"
+    )
 
-    with c3:
-
-        st.metric(
-            "MA Slope",
-            f"{slope:.3f}"
-        )
-
-    with c4:
-
-        st.metric(
-            "MA Slope %",
-            f"{slope_pct:.2f}%"
-        )
-
-    with c5:
-
-        st.metric(
-            "Price vs MA",
-            f"{price_vs_ma:.2f}%"
-        )
+    c5.metric(
+        "Price vs MA",
+        f"{price_vs_ma:.2f}%"
+    )
 
     # ========================================================
-    # CHART
+    # PRICE CHART
     # ========================================================
 
     st.markdown("---")
@@ -604,13 +464,12 @@ if analyze:
         "📈 Weekly Price vs 30-Week Moving Average"
     )
 
-    fig, ax = plt.subplots(
-        figsize=(14, 7)
-    )
-
-    # Chronological order for chart
     chart_data = valid.sort_index(
         ascending=True
+    )
+
+    fig, ax = plt.subplots(
+        figsize=(14, 7)
     )
 
     ax.plot(
@@ -627,7 +486,6 @@ if analyze:
         linewidth=2
     )
 
-    # Latest price marker
     ax.scatter(
         chart_data.index[-1],
         chart_data["Close"].iloc[-1],
@@ -639,13 +497,8 @@ if analyze:
         f"{symbol} — Minervini / Weinstein Stage"
     )
 
-    ax.set_xlabel(
-        "Date"
-    )
-
-    ax.set_ylabel(
-        "Price (₹)"
-    )
+    ax.set_xlabel("Date")
+    ax.set_ylabel("Price (₹)")
 
     ax.grid(
         True,
@@ -669,31 +522,32 @@ if analyze:
 
     st.markdown("---")
 
-    st.subheader(
-        "📊 Stage History"
-    )
+    st.subheader("📊 Stage History")
+
+    stage_order = [
+        "Stage 1: Basing",
+        "Stage 2: Advancing",
+        "Stage 3: Topping",
+        "Stage 4: Declining",
+        "Indeterminate"
+    ]
 
     stage_counts = (
         valid["Stage"]
         .value_counts()
+        .reindex(stage_order, fill_value=0)
     )
 
-    history = pd.DataFrame(
-        {
-            "Stage": stage_counts.index,
-            "Weeks": stage_counts.values
-        }
-    )
+    history = pd.DataFrame({
+        "Stage": stage_counts.index,
+        "Weeks": stage_counts.values
+    })
 
     st.dataframe(
         history,
         use_container_width=True,
         hide_index=True
     )
-
-    # ========================================================
-    # STAGE BAR CHART
-    # ========================================================
 
     fig2, ax2 = plt.subplots(
         figsize=(10, 5)
@@ -708,9 +562,7 @@ if analyze:
         "Weeks Spent in Each Stage"
     )
 
-    ax2.set_ylabel(
-        "Number of Weeks"
-    )
+    ax2.set_ylabel("Number of Weeks")
 
     ax2.tick_params(
         axis="x",
@@ -722,6 +574,8 @@ if analyze:
         alpha=0.3
     )
 
+    fig2.tight_layout()
+
     st.pyplot(
         fig2,
         use_container_width=True
@@ -730,7 +584,7 @@ if analyze:
     plt.close(fig2)
 
     # ========================================================
-    # RECENT DATA — LATEST FIRST
+    # RECENT WEEKLY DATA
     # ========================================================
 
     st.markdown("---")
@@ -739,23 +593,11 @@ if analyze:
         "📅 Weekly Data — Latest First"
     )
 
-    # --------------------------------------------------------
-    # Latest 20 weeks
-    # --------------------------------------------------------
-
-    recent = valid.tail(20).copy()
-
-    # --------------------------------------------------------
-    # NEWEST DATE FIRST
-    # --------------------------------------------------------
-
-    recent = recent.sort_index(
-        ascending=False
+    recent = (
+        valid.tail(20)
+        .sort_index(ascending=False)
+        .copy()
     )
-
-    # --------------------------------------------------------
-    # Select columns
-    # --------------------------------------------------------
 
     recent_display = recent[
         [
@@ -768,55 +610,40 @@ if analyze:
         ]
     ].copy()
 
-    # --------------------------------------------------------
-    # Add Date
-    # --------------------------------------------------------
-
     recent_display.insert(
         0,
         "Date",
-        recent_display.index.strftime(
-            "%d-%m-%Y"
-        )
+        recent_display.index.strftime("%d-%m-%Y")
     )
 
-    recent_display = (
-        recent_display
-        .reset_index(drop=True)
+    recent_display = recent_display.reset_index(
+        drop=True
     )
-
-    # ========================================================
-    # FORMAT TABLE
-    # ========================================================
 
     st.dataframe(
-        recent_display.style.format(
-            {
-                "Close": "₹{:.2f}",
-                "MA30": "₹{:.2f}",
-                "MA_Slope": "{:.3f}",
-                "MA_Slope_%": "{:.2f}%",
-                "Price_vs_MA_%": "{:.2f}%"
-            }
-        ),
+        recent_display.style.format({
+            "Close": "₹{:.2f}",
+            "MA30": "₹{:.2f}",
+            "MA_Slope": "{:.3f}",
+            "MA_Slope_%": "{:.2f}%",
+            "Price_vs_MA_%": "{:.2f}%"
+        }),
         use_container_width=True,
         hide_index=True
     )
 
     # ========================================================
-    # DOWNLOAD CSV — LATEST FIRST
+    # DOWNLOAD CSV
     # ========================================================
 
     st.markdown("---")
 
-    st.subheader(
-        "💾 Download Analysis"
-    )
+    st.subheader("💾 Download Analysis")
 
-    # Latest date first
-    csv_df = valid.sort_index(
-        ascending=False
-    ).copy()
+    csv_df = (
+        valid.sort_index(ascending=False)
+        .copy()
+    )
 
     csv_df.index.name = "Date"
 
@@ -824,9 +651,7 @@ if analyze:
 
     csv = csv_df.to_csv(
         index=False
-    ).encode(
-        "utf-8"
-    )
+    ).encode("utf-8")
 
     st.download_button(
         label="⬇️ Download Full Stage Analysis CSV",
@@ -844,45 +669,37 @@ if analyze:
 else:
 
     st.info(
-        """
-        👈 Enter an NSE stock symbol in the sidebar and
-        click **🔍 ANALYZE STOCK**.
-        """
+        "Enter an NSE stock symbol in Analysis Settings "
+        "and click ANALYZE STOCK."
     )
 
     st.markdown("---")
 
-    st.subheader(
-        "📚 Stage Definitions"
-    )
+    st.subheader("📚 Stage Definitions")
 
-    definitions = pd.DataFrame(
-        {
-            "Stage": [
-                "Stage 1",
-                "Stage 2",
-                "Stage 3",
-                "Stage 4",
-                "Indeterminate"
-            ],
-
-            "Description": [
-                "Basing / Accumulation",
-                "Advancing / Uptrend",
-                "Topping / Distribution",
-                "Declining / Downtrend",
-                "No clear stage"
-            ],
-
-            "Rule": [
-                "Flat MA + price near MA",
-                "Rising MA + price above MA",
-                "Flat MA + price away from MA",
-                "Declining MA + price below MA",
-                "Other combination"
-            ]
-        }
-    )
+    definitions = pd.DataFrame({
+        "Stage": [
+            "Stage 1",
+            "Stage 2",
+            "Stage 3",
+            "Stage 4",
+            "Indeterminate"
+        ],
+        "Description": [
+            "Basing / Accumulation",
+            "Advancing / Uptrend",
+            "Topping / Distribution",
+            "Declining / Downtrend",
+            "No clear stage"
+        ],
+        "Rule": [
+            "Flat MA + price near MA",
+            "Rising MA + price above MA",
+            "Flat MA + price away from MA",
+            "Declining MA + price below MA",
+            "Other combination"
+        ]
+    })
 
     st.dataframe(
         definitions,
@@ -897,7 +714,7 @@ else:
         ⚠️ Stage classification is based on the mathematical
         rules implemented in this scanner. It is a technical
         analysis classification, not a prediction of future prices.
-        """ 
+        """
     )
 
 
