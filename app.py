@@ -27,7 +27,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-  
+
 # ============================================================
 # 2. ANALYZER DATA FETCHING
 # ============================================================
@@ -51,6 +51,7 @@ def fetch_nse_data(symbol):
         to_date = current_end.strftime("%d-%m-%Y")
 
         try:
+
             temp = capital_market.price_volume_and_deliverable_position_data(
                 symbol=symbol,
                 from_date=from_date,
@@ -61,8 +62,10 @@ def fetch_nse_data(symbol):
                 all_data.append(temp.copy())
 
         except Exception as exc:
+
             st.warning(
-                f"NSE request failed for {from_date} to {to_date}: {exc}"
+                f"NSE request failed for "
+                f"{from_date} to {to_date}: {exc}"
             )
 
         current_start = current_end + timedelta(days=1)
@@ -70,9 +73,13 @@ def fetch_nse_data(symbol):
     if not all_data:
         return pd.DataFrame()
 
-    df = pd.concat(all_data, ignore_index=True)
+    df = pd.concat(
+        all_data,
+        ignore_index=True
+    )
 
     if "Date" in df.columns:
+
         df["Date"] = pd.to_datetime(
             df["Date"],
             errors="coerce",
@@ -108,19 +115,27 @@ def analyzer_page():
 
     with c1:
         st.success("🟢 JACKPOT")
-        st.caption("Delivery above average + ACTION above average")
+        st.caption(
+            "Delivery above average + ACTION above average"
+        )
 
     with c2:
         st.warning("🟡 ACC (G-LZ)")
-        st.caption("Delivery above average + ACTION below average")
+        st.caption(
+            "Delivery above average + ACTION below average"
+        )
 
     with c3:
         st.error("🔴 BR (G-HZ)")
-        st.caption("Delivery below average + ACTION above average")
+        st.caption(
+            "Delivery below average + ACTION above average"
+        )
 
     with c4:
         st.info("⚪ NA")
-        st.caption("Delivery below average + ACTION below average")
+        st.caption(
+            "Delivery below average + ACTION below average"
+        )
 
     # --------------------------------------------------------
     # STOCK INPUT
@@ -135,7 +150,11 @@ def analyzer_page():
     ).strip().upper()
 
     if not NAME:
-        st.info("Enter an NSE stock symbol to begin analysis.")
+
+        st.info(
+            "Enter an NSE stock symbol to begin analysis."
+        )
+
         return
 
     # --------------------------------------------------------
@@ -144,11 +163,18 @@ def analyzer_page():
 
     try:
 
-        with st.spinner(f"Fetching NSE data for {NAME}..."):
+        with st.spinner(
+            f"Fetching NSE data for {NAME}..."
+        ):
+
             df = fetch_nse_data(NAME)
 
         if df.empty:
-            st.error("No NSE data received for this symbol.")
+
+            st.error(
+                "No NSE data received for this symbol."
+            )
+
             return
 
         # ----------------------------------------------------
@@ -162,7 +188,11 @@ def analyzer_page():
         )
 
         if "Date" not in df.columns:
-            st.error("Date column was not found in NSE data.")
+
+            st.error(
+                "Date column was not found in NSE data."
+            )
+
             return
 
         df["Date"] = pd.to_datetime(
@@ -171,7 +201,9 @@ def analyzer_page():
             dayfirst=True
         )
 
-        df = df.dropna(subset=["Date"])
+        df = df.dropna(
+            subset=["Date"]
+        )
 
         df = df.sort_values(
             "Date",
@@ -179,7 +211,11 @@ def analyzer_page():
         ).reset_index(drop=True)
 
         if df.empty:
-            st.error("No valid trading dates were received.")
+
+            st.error(
+                "No valid trading dates were received."
+            )
+
             return
 
         latest_nse_date = df["Date"].max()
@@ -211,10 +247,16 @@ def analyzer_page():
         )
 
         if volume_col is None:
+
             st.error(
                 "Total traded quantity column was not found."
             )
-            st.write("Available columns:", df.columns.tolist())
+
+            st.write(
+                "Available columns:",
+                df.columns.tolist()
+            )
+
             return
 
         df.rename(
@@ -242,13 +284,20 @@ def analyzer_page():
         ]
 
         if missing_cols:
+
             st.error(
                 f"Missing required NSE columns: {missing_cols}"
             )
-            st.write("Available columns:", df.columns.tolist())
+
+            st.write(
+                "Available columns:",
+                df.columns.tolist()
+            )
+
             return
 
         df = df[required_cols].copy()
+
         df["Symbol"] = NAME
 
         df.replace(
@@ -271,7 +320,8 @@ def analyzer_page():
         for col in numeric_cols:
 
             df[col] = (
-                df[col].astype(str)
+                df[col]
+                .astype(str)
                 .str.replace(",", "", regex=False)
             )
 
@@ -290,11 +340,18 @@ def analyzer_page():
         ).reset_index(drop=True)
 
         if df.empty:
-            st.error("No valid NSE records available.")
+
+            st.error(
+                "No valid NSE records available."
+            )
+
             return
 
         df["No.ofTrades"] = (
-            df["No.ofTrades"].replace(0, np.nan)
+            df["No.ofTrades"].replace(
+                0,
+                np.nan
+            )
         )
 
         # ====================================================
@@ -306,30 +363,48 @@ def analyzer_page():
             df["No.ofTrades"]
         ).round(2)
 
-        avgACTION = df["ACTION"].mean(skipna=True)
-        avgDEL = df["%DlyQttoTradedQty"].mean(skipna=True)
+        avgACTION = df["ACTION"].mean(
+            skipna=True
+        )
 
-        df["avgACTION"] = round(avgACTION, 2)
-        df["avg%DEL"] = round(avgDEL, 2)
+        avgDEL = df["%DlyQttoTradedQty"].mean(
+            skipna=True
+        )
+
+        df["avgACTION"] = round(
+            avgACTION,
+            2
+        )
+
+        df["avg%DEL"] = round(
+            avgDEL,
+            2
+        )
 
         # ====================================================
         # PERCENTAGE CHANGE
         # ====================================================
 
         if pd.notna(avgACTION) and avgACTION != 0:
+
             df["%chngACT"] = (
                 (df["ACTION"] - avgACTION) /
                 avgACTION * 100
             ).round(2)
+
         else:
+
             df["%chngACT"] = np.nan
 
         if pd.notna(avgDEL) and avgDEL != 0:
+
             df["%chngDEL"] = (
                 (df["%DlyQttoTradedQty"] - avgDEL) /
                 avgDEL * 100
             ).round(2)
+
         else:
+
             df["%chngDEL"] = np.nan
 
         # ====================================================
@@ -392,10 +467,14 @@ def analyzer_page():
         # ====================================================
 
         current = df.iloc[0]
+
         current_date = current["Date"]
 
         st.divider()
-        st.subheader("📌 Latest NSE Trading Day")
+
+        st.subheader(
+            "📌 Latest NSE Trading Day"
+        )
 
         st.success(
             f"📅 {current_date.strftime('%d-%b-%Y')}"
@@ -455,23 +534,38 @@ def analyzer_page():
         signal = current["REMARKS"]
 
         if signal == "JACKPOT":
-            st.success(f"🟢 JACKPOT — {NAME}")
+
+            st.success(
+                f"🟢 JACKPOT — {NAME}"
+            )
 
         elif signal == "ACC(G-LZ)":
-            st.warning(f"🟡 ACCUMULATION — {NAME}")
+
+            st.warning(
+                f"🟡 ACCUMULATION — {NAME}"
+            )
 
         elif signal == "BR(G-HZ)":
-            st.error(f"🔴 BR / DISTRIBUTION — {NAME}")
+
+            st.error(
+                f"🔴 BR / DISTRIBUTION — {NAME}"
+            )
 
         else:
-            st.info(f"⚪ SIGNAL: {signal}")
+
+            st.info(
+                f"⚪ SIGNAL: {signal}"
+            )
 
         # ====================================================
         # LATEST DAY DETAIL
         # ====================================================
 
         st.divider()
-        st.subheader("📊 Latest Trading Day Detailed Analysis")
+
+        st.subheader(
+            "📊 Latest Trading Day Detailed Analysis"
+        )
 
         current_display = pd.DataFrame({
 
@@ -531,13 +625,21 @@ def analyzer_page():
         # ====================================================
 
         st.divider()
-        st.subheader("📈 Price, 30 EMA & Signals")
 
-        df_plot = df.sort_values("Date").copy()
+        st.subheader(
+            "📈 Price, 30 EMA & Signals"
+        )
+
+        df_plot = df.sort_values(
+            "Date"
+        ).copy()
 
         df_plot["30EMA"] = (
             df_plot["ClosePrice"]
-            .ewm(span=30, adjust=False)
+            .ewm(
+                span=30,
+                adjust=False
+            )
             .mean()
         )
 
@@ -549,7 +651,10 @@ def analyzer_page():
                 y=df_plot["ClosePrice"],
                 mode="lines",
                 name="Close Price",
-                line=dict(width=2.5, color="#2563eb")
+                line=dict(
+                    width=2.5,
+                    color="#2563eb"
+                )
             )
         )
 
@@ -617,7 +722,9 @@ def analyzer_page():
                 y=1.08
             ),
             xaxis=dict(
-                rangeslider=dict(visible=True)
+                rangeslider=dict(
+                    visible=True
+                )
             ),
             yaxis_title="Price (₹)"
         )
@@ -632,7 +739,10 @@ def analyzer_page():
         # ====================================================
 
         st.divider()
-        st.subheader("📋 Last 50 Trading Days Analysis")
+
+        st.subheader(
+            "📋 Last 50 Trading Days Analysis"
+        )
 
         df_display = df[
             [
@@ -640,14 +750,16 @@ def analyzer_page():
                 "%chngACT",
                 "%chngDEL",
                 "REMARKS",
-                "ClosePrice",        
+                "ClosePrice",
                 "%CHANGE",
                 "%DlyQttoTradedQty"
             ]
         ].head(50).copy()
 
         df_display["Date"] = (
-            df_display["Date"].dt.strftime("%d-%b-%Y")
+            df_display["Date"].dt.strftime(
+                "%d-%b-%Y"
+            )
         )
 
         st.dataframe(
@@ -667,10 +779,18 @@ def analyzer_page():
         # DEBUG
         # ====================================================
 
-        with st.expander("🔧 NSE Data Debug Information"):
+        with st.expander(
+            "🔧 NSE Data Debug Information"
+        ):
 
-            st.write("nselib version: 2.5.1")
-            st.write("Rows received:", len(df))
+            st.write(
+                "nselib version: 2.5.1"
+            )
+
+            st.write(
+                "Rows received:",
+                len(df)
+            )
 
             st.write(
                 "Oldest NSE date:",
@@ -689,7 +809,10 @@ def analyzer_page():
 
     except Exception as exc:
 
-        st.error(f"⚠️ Error fetching NSE data: {exc}")
+        st.error(
+            f"⚠️ Error fetching NSE data: {exc}"
+        )
+
         st.exception(exc)
 
 
@@ -699,11 +822,16 @@ def analyzer_page():
 
 apply_theme()
 
+
 # ============================================================
-# CENTRAL HORIZONTAL NAVIGATION
+# 5. CENTRAL HORIZONTAL NAVIGATION
 # ============================================================
 
 pages = [
+
+    # --------------------------------------------------------
+    # HOME / MAIN ANALYZER
+    # --------------------------------------------------------
 
     st.Page(
         analyzer_page,
@@ -711,6 +839,20 @@ pages = [
         icon="🏠",
         default=True
     ),
+
+    # --------------------------------------------------------
+    # STOCK NEWS INTELLIGENCE - NEW MODULE
+    # --------------------------------------------------------
+
+    st.Page(
+        "pages/9_Stock_News_Analyzer.py",
+        title="News",
+        icon="📰"
+    ),
+
+    # --------------------------------------------------------
+    # EXISTING MODULES
+    # --------------------------------------------------------
 
     st.Page(
         "pages/2_Stock_Scanner.py",
@@ -752,9 +894,14 @@ pages = [
         "pages/7_🚀 Multibagger_Early_Detector.py",
         title="Multibagger Detector",
         icon="🌱"
-    ),
+    )
 
 ]
+
+
+# ============================================================
+# 6. RUN HORIZONTAL NAVIGATION
+# ============================================================
 
 pg = st.navigation(
     pages,
@@ -764,5 +911,7 @@ pg = st.navigation(
 pg.run()
 
 
-
-
+# ============================================================
+# END OF NSE STOCK ANALYZER
+# DEVELOPED BY SUJOY ROY
+# ============================================================
