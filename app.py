@@ -9,9 +9,11 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-import matplotlib.pyplot as plt
+import plotly.graph_objects as go
 from datetime import datetime, timedelta
 from nselib import capital_market
+
+from ui_theme import apply_theme, render_navigation, render_hero
 
 st.set_page_config(
     page_title="NSE Stock Analyzer",
@@ -19,65 +21,16 @@ st.set_page_config(
     layout="wide"
 )
 
-# ============================================================
-# HORIZONTAL NAVIGATION MENU
-# ============================================================
+apply_theme()
+render_navigation()
 
+render_hero("📊 NSE STOCK ANALYZER", "Market signals • Technical screening • Backtesting • Breakout research")
+
+st.markdown("### Signal Logic")
 st.markdown("""
-<style>
-.nav-menu {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    padding: 12px;
-    margin-bottom: 22px;
-    background: #10243A;
-    border-radius: 12px;
-}
-
-.nav-menu a {
-    display: inline-block;
-    padding: 11px 15px;
-    background: #1E4976;
-    color: white !important;
-    text-decoration: none !important;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 600;
-    white-space: nowrap;
-    transition: 0.3s;
-}
-
-.nav-menu a:hover {
-    background: #00A6A6;
-    transform: translateY(-2px);
-}
-</style>
-
-<div class="nav-menu">
-    <a href="/" target="_self">🏠 Analyzer</a>
-    <a href="/Stock_Scanner" target="_self">📊 Stock Scanner</a>
-    <a href="/RSI14_Backtest" target="_self">📈 RSI14 Backtest</a>
-    <a href="/Minervini_Stage" target="_self">🚀 Minervini Stage</a>
-    <a href="/Resistance_Became_Support" target="_self">🎯 Resistance Became Support</a>
-    <a href="/BJ_Expert_Scan" target="_self">💎 BJ Expert Scan</a>
-    <a href="/Multibagger_Early_Detector" target="_self">🚀 Multibagger Detector</a>
-</div>
-""", unsafe_allow_html=True)
-
-st.title("📊 NSE Stock Analyzer by SUJOY ROY")
-
-st.markdown("""
-### Signal Logic
-
-🟢 **JACKPOT** → Delivery ↑ + ACTION ↑
-
-🟡 **ACC(G-LZ)** → Delivery ↑ + ACTION ↓
-
-🔴 **BR(G-HZ)** → Delivery ↓ + ACTION ↑
-
+🟢 **JACKPOT** → Delivery ↑ + ACTION ↑  
+🟡 **ACC(G-LZ)** → Delivery ↑ + ACTION ↓  
+🔴 **BR(G-HZ)** → Delivery ↓ + ACTION ↑  
 ⚪ **NA** → Delivery ↓ + ACTION ↓
 """)
 
@@ -287,36 +240,19 @@ if NAME:
         df_plot = df.sort_values("Date").copy()
         df_plot["30EMA"] = df_plot["ClosePrice"].ewm(span=30, adjust=False).mean()
 
-        fig, ax = plt.subplots(figsize=(12, 6))
-        ax.plot(df_plot["Date"], df_plot["ClosePrice"], label="Close Price")
-        ax.plot(df_plot["Date"], df_plot["30EMA"], linestyle="--", label="30 EMA")
-
-        signal_colors = {
-            "JACKPOT": "green",
-            "ACC(G-LZ)": "orange",
-            "BR(G-HZ)": "red"
-        }
-
+        fig = go.Figure()
+        fig.add_trace(go.Scatter(x=df_plot["Date"], y=df_plot["ClosePrice"], mode="lines", name="Close Price", line=dict(width=2.5, color="#2563eb")))
+        fig.add_trace(go.Scatter(x=df_plot["Date"], y=df_plot["30EMA"], mode="lines", name="30 EMA", line=dict(width=2, dash="dash", color="#f59e0b")))
+        signal_colors = {"JACKPOT": "#16a34a", "ACC(G-LZ)": "#eab308", "BR(G-HZ)": "#dc2626"}
         for label, color in signal_colors.items():
             temp = df_plot[df_plot["REMARKS"] == label]
-            ax.scatter(
-                temp["Date"], temp["ClosePrice"],
-                color=color, s=60, label=label, zorder=3
-            )
-
-        ax.scatter(
-            current_date, current["ClosePrice"],
-            color="black", marker="*", s=180,
-            zorder=5, label="Latest Trading Day"
-        )
-
-        ax.set_title(f"{NAME} – Close Price with 30 EMA & Signals")
-        ax.set_xlabel("Date")
-        ax.set_ylabel("Close Price")
-        ax.grid(True)
-        ax.legend()
-        st.pyplot(fig, use_container_width=True)
-        plt.close(fig)
+            fig.add_trace(go.Scatter(x=temp["Date"], y=temp["ClosePrice"], mode="markers", name=label,
+                marker=dict(color=color, size=9, line=dict(color="white", width=1)),
+                hovertemplate="Date: %{x|%d-%b-%Y}<br>Price: ₹%{y:.2f}<extra>" + label + "</extra>"))
+        fig.update_layout(title=f"{NAME} – Close Price, 30 EMA & Signals", template="plotly_white", height=520,
+            hovermode="x unified", margin=dict(l=15, r=15, t=55, b=15), legend=dict(orientation="h", y=1.08),
+            xaxis=dict(rangeslider=dict(visible=True)), yaxis_title="Price (₹)")
+        st.plotly_chart(fig, use_container_width=True)
 
         st.subheader("📋 Last 50 Trading Days Analysis")
 
