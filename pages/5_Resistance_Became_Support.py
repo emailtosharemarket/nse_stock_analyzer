@@ -40,7 +40,7 @@ from scipy.signal import argrelextrema
 # PAGE CONFIG
 # ============================================================
 
-from ui_theme import apply_theme, render_navigation, render_hero
+
 
 st.set_page_config(
     page_title="Resistance Became Support",
@@ -48,8 +48,7 @@ st.set_page_config(
     layout="wide"
 )
 
-apply_theme()
-render_navigation()
+
 
 
 # ============================================================
