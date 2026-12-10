@@ -57,7 +57,9 @@ def apply_theme():
         div.stButton > button:hover, div.stDownloadButton > button:hover,
         a[data-testid="stLinkButton"]:hover { transform: translateY(-2px); color: white; }
         [data-testid="stTabs"] button { font-weight: 700; }
-        [data-testid="stSidebar"] { background: linear-gradient(180deg,#eef3ff,#f8faff); }
+        /* Hide the permanent Streamlit left sidebar; use the top menu instead. */
+        [data-testid="stSidebar"] { display: none !important; }
+        [data-testid="collapsedControl"] { display: none !important; }
         [data-testid="stDataFrame"] { border: 1px solid #e4eaf3; border-radius: 12px; overflow: hidden; }
         .sr-hero {
             padding: 22px 25px; border-radius: 20px; color: white;
@@ -83,14 +85,34 @@ def apply_theme():
 
 
 def render_navigation(active=""):
-    links = "".join(
-        f'<a href="{url}" target="_self" aria-label="{label}">{label}</a>'
-        for label, url in NAV_ITEMS
-    )
-    st.markdown(
-        f'<div class="sr-nav">{links}</div>',
-        unsafe_allow_html=True,
-    )
+    """Render a compact top navigation popover instead of a left sidebar."""
+    left, right = st.columns([1, 7])
+    with left:
+        with st.popover("☰ Navigation", use_container_width=True):
+            st.markdown("### 📊 NSE Stock Analyzer")
+            st.caption("Choose a workspace")
+            page_links = [
+                ("🏠 Analyzer", "app.py"),
+                ("📊 Stock Scanner", "pages/2_Stock_Scanner.py"),
+                ("📈 RSI14 Backtest", "pages/3_RSI14_Backtest.py"),
+                ("🚀 Minervini Stage", "pages/4_Minervini_Stage.py"),
+                ("🎯 Resistance → Support", "pages/5_Resistance_Became_Support.py"),
+                ("💎 BJ Expert Scan", "pages/6_BJ_Expert_Scan.py"),
+                ("🧱 Long Consolidation", "pages/8_Long_Consolidation_Breakout.py"),
+                ("🌱 Multibagger Detector", "pages/7_🚀 Multibagger_Early_Detector.py"),
+            ]
+            for label, page in page_links:
+                st.page_link(page, label=label, use_container_width=True)
+            st.divider()
+            st.markdown("**⚙️ Settings**")
+            st.caption("Open the Settings button beside Navigation to adjust this page's analysis options.")
+    with right:
+        st.markdown(
+            '<div style="padding:9px 4px;color:#64748b;font-size:13px;">'
+            '<b>NSE STOCK ANALYZER</b> &nbsp; | &nbsp; Market research workspace'
+            '</div>',
+            unsafe_allow_html=True,
+        )
 
 
 def render_hero(title, subtitle):
