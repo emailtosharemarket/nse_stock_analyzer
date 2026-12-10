@@ -1,42 +1,18 @@
 
 """
 NSE STOCK ANALYZER
-Shared Theme + Horizontal Top Navigation
+Shared Visual Theme
 Developed by SUJOY ROY
 """
 
 import streamlit as st
 
 
-# ============================================================
-# 1. NAVIGATION CONFIGURATION
-# ============================================================
-
-PAGE_LINKS = [
-    ("🏠 Analyzer", "app.py"),
-    ("📊 Stock Scanner", "pages/2_Stock_Scanner.py"),
-    ("📈 RSI14 Backtest", "pages/3_RSI14_Backtest.py"),
-    ("🚀 Minervini Stage", "pages/4_Minervini_Stage.py"),
-    ("🎯 Resistance → Support", "pages/5_Resistance_Became_Support.py"),
-    ("💎 BJ Expert Scan", "pages/6_BJ_Expert_Scan.py"),
-    ("🧱 Long Consolidation", "pages/8_Long_Consolidation_Breakout.py"),
-    ("🌱 Multibagger Detector", "pages/7_🚀 Multibagger_Early_Detector.py"),
-]
-
-
-# ============================================================
-# 2. GLOBAL THEME
-# ============================================================
-
 def apply_theme():
 
     st.markdown(
         """
         <style>
-
-        /* ========================================
-           GLOBAL COLORS
-        ======================================== */
 
         :root {
             --ink: #17243b;
@@ -47,9 +23,7 @@ def apply_theme():
             --teal: #0f9d91;
         }
 
-        /* ========================================
-           MAIN BACKGROUND
-        ======================================== */
+        /* Main background */
 
         .stApp {
             background:
@@ -68,9 +42,7 @@ def apply_theme():
             color: var(--ink);
         }
 
-        /* ========================================
-           HIDE LEFT SIDEBAR
-        ======================================== */
+        /* Hide left sidebar */
 
         [data-testid="stSidebar"] {
             display: none !important;
@@ -80,21 +52,17 @@ def apply_theme():
             display: none !important;
         }
 
-        /* ========================================
-           MAIN CONTENT WIDTH
-        ======================================== */
+        /* Main content */
 
         .block-container {
             max-width: 1700px;
-            padding-top: 1rem;
+            padding-top: 1.2rem;
             padding-bottom: 3rem;
             padding-left: 1.5rem;
             padding-right: 1.5rem;
         }
 
-        /* ========================================
-           HEADINGS
-        ======================================== */
+        /* Headings */
 
         h1, h2, h3 {
             color: #14233d !important;
@@ -105,9 +73,7 @@ def apply_theme():
             font-weight: 800 !important;
         }
 
-        /* ========================================
-           METRIC CARDS
-        ======================================== */
+        /* Metrics */
 
         [data-testid="stMetric"] {
             background: linear-gradient(
@@ -134,22 +100,17 @@ def apply_theme():
             font-weight: 800;
         }
 
-        /* ========================================
-           CONTAINERS
-        ======================================== */
+        /* Containers */
 
         [data-testid="stVerticalBlockBorderWrapper"] > div {
             border-radius: 16px !important;
             border-color: #e3e9f3 !important;
         }
 
-        /* ========================================
-           BUTTONS
-        ======================================== */
+        /* Buttons */
 
         div.stButton > button,
-        div.stDownloadButton > button,
-        a[data-testid="stLinkButton"] {
+        div.stDownloadButton > button {
 
             border-radius: 11px;
             font-weight: 700;
@@ -170,15 +131,12 @@ def apply_theme():
         }
 
         div.stButton > button:hover,
-        div.stDownloadButton > button:hover,
-        a[data-testid="stLinkButton"]:hover {
+        div.stDownloadButton > button:hover {
             transform: translateY(-2px);
             color: white;
         }
 
-        /* ========================================
-           DATA TABLES
-        ======================================== */
+        /* Tables */
 
         [data-testid="stDataFrame"] {
             border: 1px solid #e4eaf3;
@@ -186,149 +144,41 @@ def apply_theme():
             overflow: hidden;
         }
 
-        /* ========================================
-           NAVIGATION HEADER
-        ======================================== */
+        /* Top navigation styling */
 
-        .sr-navigation-header {
-            background: rgba(255,255,255,.97);
+        [data-testid="stNavigation"] {
+            background: rgba(255,255,255,.98);
             border: 1px solid #e0e7f2;
             border-radius: 14px;
-
-            padding: 13px 17px;
-            margin-bottom: 10px;
-
-            box-shadow:
-                0 4px 15px rgba(29,52,92,.06);
+            padding: 8px 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(29,52,92,.06);
         }
 
-        .sr-navigation-title {
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: .12em;
-            color: #64748b;
+        [data-testid="stNavigation"] a {
+            border-radius: 10px !important;
+            font-weight: 700 !important;
+            transition: .2s ease;
         }
 
-        .sr-navigation-subtitle {
-            font-size: 11px;
-            color: #94a3b8;
-            margin-top: 3px;
+        [data-testid="stNavigation"] a:hover {
+            background: #eaf0ff !important;
+            color: #2563eb !important;
         }
 
-        /* ========================================
-           PAGE LINK CONTAINER
-        ======================================== */
+        /* Active navigation link */
 
-        div[data-testid="stPageLink"] {
-            width: 100%;
-            min-width: 0;
-            margin: 0 !important;
-        }
-
-        /* Support both Streamlit page-link structures */
-
-        div[data-testid="stPageLink"] > a,
-        div[data-testid="stPageLink"] a {
-
-            box-sizing: border-box;
-            width: 100%;
-            min-height: 48px;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            padding: 7px 5px;
-
-            border-radius: 11px;
-
-            color: #24416d !important;
-            background: #ffffff;
-
-            border: 1px solid #dfe7f4;
-
-            text-decoration: none !important;
-
-            font-size: 11px;
-            line-height: 1.25;
-            font-weight: 750;
-
-            text-align: center;
-            white-space: normal;
-
-            box-shadow:
-                0 3px 10px rgba(24,48,90,.045);
-
-            transition: all .2s ease;
-        }
-
-        /* Link text */
-
-        div[data-testid="stPageLink"] p {
-            margin: 0 !important;
-            font-size: inherit !important;
-            font-weight: inherit !important;
-            line-height: inherit !important;
-            text-align: center !important;
-        }
-
-        /* ========================================
-           NAVIGATION HOVER
-        ======================================== */
-
-        div[data-testid="stPageLink"] > a:hover,
-        div[data-testid="stPageLink"] a:hover {
-
-            color: white !important;
-
+        [data-testid="stNavigation"] a[aria-current="page"] {
             background: linear-gradient(
                 100deg,
                 #2563eb,
                 #7c3aed
-            );
-
-            border-color: transparent;
-
-            transform: translateY(-2px);
-
-            box-shadow:
-                0 6px 15px rgba(37,99,235,.20);
-        }
-
-        /* ========================================
-           ACTIVE PAGE
-        ======================================== */
-
-        div[data-testid="stPageLink"] > a[aria-current="page"],
-        div[data-testid="stPageLink"] a[aria-current="page"] {
+            ) !important;
 
             color: white !important;
-
-            background: linear-gradient(
-                100deg,
-                #2563eb,
-                #7c3aed
-            );
-
-            border-color: transparent;
-
-            box-shadow:
-                0 5px 14px rgba(37,99,235,.22);
         }
 
-        /* ========================================
-           NAVIGATION COLUMNS
-        ======================================== */
-
-        .sr-nav-columns [data-testid="column"] {
-            min-width: 0 !important;
-            padding-left: 3px !important;
-            padding-right: 3px !important;
-        }
-
-        /* ========================================
-           HERO SECTION
-        ======================================== */
+        /* Hero */
 
         .sr-hero {
             padding: 22px 25px;
@@ -364,36 +214,19 @@ def apply_theme():
             margin: 0;
         }
 
-        /* ========================================
-           RESPONSIVE DESIGN
-        ======================================== */
+        /* Responsive */
 
-        @media (max-width: 1100px) {
-
+        @media (max-width: 900px) {
             .block-container {
                 padding-left: 1rem;
                 padding-right: 1rem;
             }
-
-            div[data-testid="stPageLink"] > a,
-            div[data-testid="stPageLink"] a {
-                font-size: 10px;
-                padding: 6px 3px;
-            }
         }
 
-        @media (max-width: 650px) {
-
+        @media (max-width: 600px) {
             .block-container {
                 padding-left: .5rem;
                 padding-right: .5rem;
-            }
-
-            div[data-testid="stPageLink"] > a,
-            div[data-testid="stPageLink"] a {
-                font-size: 9px;
-                min-height: 42px;
-                padding: 5px 2px;
             }
         }
 
@@ -403,84 +236,13 @@ def apply_theme():
     )
 
 
-# ============================================================
-# 3. HORIZONTAL NAVIGATION
-# ============================================================
-
-def render_navigation(active=""):
-
-    st.markdown(
-        """
-        <div class="sr-navigation-header">
-
-            <div class="sr-navigation-title">
-                📊 NSE STOCK ANALYZER
-                &nbsp; | &nbsp;
-                MARKET RESEARCH WORKSPACE
-            </div>
-
-            <div class="sr-navigation-subtitle">
-                Developed by SUJOY ROY
-            </div>
-
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-    # Eight navigation links in one horizontal row.
-    st.markdown(
-        '<div class="sr-nav-columns"></div>',
-        unsafe_allow_html=True
-    )
-
-    columns = st.columns(
-        [0.85, 1.12, 1.0, 1.12, 1.45, 1.05, 1.25, 1.4],
-        gap="small"
-    )
-
-    for column, (label, page) in zip(columns, PAGE_LINKS):
-
-        with column:
-
-            st.page_link(
-                page,
-                label=label,
-                use_container_width=True
-            )
-
-    st.markdown(
-        """
-        <div style="
-            height: 1px;
-            background: linear-gradient(
-                90deg,
-                #2563eb,
-                #7c3aed,
-                #0f9d91
-            );
-            margin-top: 12px;
-            margin-bottom: 18px;
-        "></div>
-        """,
-        unsafe_allow_html=True
-    )
-
-
-# ============================================================
-# 4. COMMON HERO SECTION
-# ============================================================
-
 def render_hero(title, subtitle):
 
     st.markdown(
         f"""
         <div class="sr-hero">
-
             <h1>{title}</h1>
-
             <p>{subtitle}</p>
-
         </div>
         """,
         unsafe_allow_html=True
