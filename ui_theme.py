@@ -68,16 +68,29 @@ def apply_theme():
         }
         .sr-hero h1 { color: white !important; margin: 0 0 5px 0; font-size: clamp(1.65rem,3vw,2.35rem); }
         .sr-hero p { color: #e6efff; margin: 0; }
-        .sr-nav { display:flex; flex-wrap:wrap; gap:8px; margin: 12px 0 24px; }
-        .sr-nav a {
-            display:inline-flex; align-items:center; padding:9px 12px; border-radius:11px;
-            color:#24416d !important; background:#fff; border:1px solid #e0e8f5;
+        /* Horizontal top navigation links */
+        [data-testid="stPageLink"] { margin: 0 !important; }
+        [data-testid="stPageLink"] a {
+            min-height: 42px; display:flex; align-items:center; justify-content:center;
+            padding: 8px 7px; border-radius: 11px;
+            color:#24416d !important; background:#fff; border:1px solid #dfe7f4;
             text-decoration:none !important; font-size:13px; font-weight:750;
+            white-space:normal; text-align:center;
             box-shadow:0 3px 10px rgba(24,48,90,.045); transition:.18s ease;
         }
-        .sr-nav a:hover { color:white !important; background:linear-gradient(100deg,#2563eb,#7c3aed); transform:translateY(-2px); }
+        [data-testid="stPageLink"] a:hover {
+            color:white !important; background:linear-gradient(100deg,#2563eb,#7c3aed);
+            border-color:transparent; transform:translateY(-2px);
+        }
+        [data-testid="stPageLink"] a[aria-current="page"] {
+            color:white !important; background:linear-gradient(100deg,#2563eb,#7c3aed);
+            border-color:transparent;
+        }
         .sr-section { color:#64748b; font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
-        @media(max-width:700px) { .block-container { padding-left: .8rem; padding-right: .8rem; } .sr-nav a {font-size:12px;padding:8px 10px;} }
+        @media(max-width:900px) {
+            .block-container { padding-left: .8rem; padding-right: .8rem; }
+            [data-testid="stPageLink"] a { font-size:11px; padding:7px 3px; }
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -85,34 +98,23 @@ def apply_theme():
 
 
 def render_navigation(active=""):
-    """Render a compact top navigation popover instead of a left sidebar."""
-    left, right = st.columns([1, 7])
-    with left:
-        with st.popover("☰ Navigation", use_container_width=True):
-            st.markdown("### 📊 NSE Stock Analyzer")
-            st.caption("Choose a workspace")
-            page_links = [
-                ("🏠 Analyzer", "app.py"),
-                ("📊 Stock Scanner", "pages/2_Stock_Scanner.py"),
-                ("📈 RSI14 Backtest", "pages/3_RSI14_Backtest.py"),
-                ("🚀 Minervini Stage", "pages/4_Minervini_Stage.py"),
-                ("🎯 Resistance → Support", "pages/5_Resistance_Became_Support.py"),
-                ("💎 BJ Expert Scan", "pages/6_BJ_Expert_Scan.py"),
-                ("🧱 Long Consolidation", "pages/8_Long_Consolidation_Breakout.py"),
-                ("🌱 Multibagger Detector", "pages/7_🚀 Multibagger_Early_Detector.py"),
-            ]
-            for label, page in page_links:
-                st.page_link(page, label=label, use_container_width=True)
-            st.divider()
-            st.markdown("**⚙️ Settings**")
-            st.caption("Open the Settings button beside Navigation to adjust this page's analysis options.")
-    with right:
-        st.markdown(
-            '<div style="padding:9px 4px;color:#64748b;font-size:13px;">'
-            '<b>NSE STOCK ANALYZER</b> &nbsp; | &nbsp; Market research workspace'
-            '</div>',
-            unsafe_allow_html=True,
-        )
+    """Render every application page as a horizontal navigation bar at the top."""
+    page_links = [
+        ("🏠 Analyzer", "app.py"),
+        ("📊 Scanner", "pages/2_Stock_Scanner.py"),
+        ("📈 RSI14", "pages/3_RSI14_Backtest.py"),
+        ("🚀 Minervini", "pages/4_Minervini_Stage.py"),
+        ("🎯 Resistance → Support", "pages/5_Resistance_Became_Support.py"),
+        ("💎 BJ Expert", "pages/6_BJ_Expert_Scan.py"),
+        ("🧱 Consolidation", "pages/8_Long_Consolidation_Breakout.py"),
+        ("🌱 Multibagger", "pages/7_🚀 Multibagger_Early_Detector.py"),
+    ]
+
+    # Eight equal-width columns keep all navigation destinations on the top row.
+    columns = st.columns(len(page_links), gap="small")
+    for column, (label, page) in zip(columns, page_links):
+        with column:
+            st.page_link(page, label=label, use_container_width=True)
 
 
 def render_hero(title, subtitle):
