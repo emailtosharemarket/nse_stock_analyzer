@@ -6,7 +6,7 @@
 
 import re
 from io import StringIO
-
+from download_utils import download_filename
 import numpy as np
 import pandas as pd
 import requests
@@ -573,7 +573,7 @@ if scan_clicked:
         st.download_button(
             "⬇️ Download Results CSV",
             data=csv,
-            file_name="stock_analysis_v4.csv",
+            file_name=download_filename("Stock_Analysis.csv"),
             mime="text/csv"
         )
 
