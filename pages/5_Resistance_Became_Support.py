@@ -4,16 +4,17 @@
 # ============================================================
 # Developed by SUJOY ROY
 # ============================================================
-# Features:
+# FEATURES:
 # • Main-page analysis settings (NO SIDEBAR)
 # • NSE Stock Symbol input
-# • START DATE input
-# • END DATE = TODAY automatically
+# • Editable START DATE
+# • Editable END DATE
 # • Resistance detection
 # • Resistance → Support detection
 # • Recent month highlighting
 # • Interactive Plotly chart
-# • Zoom In / Zoom Out / Pan / Reset Zoom
+# • Zoom In / Zoom Out
+# • Pan / Reset Zoom
 # • Range Slider
 # • 1M / 3M / 6M / 1Y / ALL buttons
 # • Recent month data
@@ -54,11 +55,11 @@ st.markdown(
 st.markdown("---")
 st.subheader("⚙️ Analysis Settings")
 
-end_date = date.today()
-
 col1, col2, col3 = st.columns([2, 1, 1])
 
+# STOCK SYMBOL
 with col1:
+
     symbol = st.text_input(
         "NSE Stock Symbol",
         value="CCL",
@@ -67,7 +68,10 @@ with col1:
         key="rbs_symbol"
     ).strip().upper()
 
+
+# START DATE
 with col2:
+
     start_date = st.date_input(
         "START DATE",
         value=date(2025, 1, 1),
@@ -75,20 +79,21 @@ with col2:
     )
 
 
-
-end_date = date.today()
-
+# END DATE - EDITABLE
 with col3:
+
     end_date = st.date_input(
         "END DATE",
         value=date.today(),
         key="rbs_end_date"
     )
-    )
 
+
+# DETECTION SETTINGS
 col4, col5, col6 = st.columns([1, 1, 1])
 
 with col4:
+
     order = st.slider(
         "Resistance Detection Order",
         min_value=2,
@@ -98,7 +103,9 @@ with col4:
         key="rbs_order"
     )
 
+
 with col5:
+
     tolerance_percent = st.slider(
         "R → S Tolerance (%)",
         min_value=0.5,
@@ -109,15 +116,19 @@ with col5:
         key="rbs_tolerance"
     )
 
+
 with col6:
+
     st.write("")
     st.write("")
+
     analyze = st.button(
         "🔍 ANALYZE STOCK",
         type="primary",
         use_container_width=True,
         key="rbs_analyze"
     )
+
 
 tolerance = tolerance_percent / 100
 
@@ -128,10 +139,15 @@ st.markdown("---")
 # FUNCTION: FIND RESISTANCE → SUPPORT
 # ============================================================
 
-def find_resistance_support(df, order=5, tolerance=0.01):
+def find_resistance_support(
+    df,
+    order=5,
+    tolerance=0.01
+):
 
     df = df.copy()
 
+    # LOCAL HIGHS
     local_max_idx = argrelextrema(
         df["High"].values,
         np.greater_equal,
@@ -140,40 +156,57 @@ def find_resistance_support(df, order=5, tolerance=0.01):
 
     resistance_support = []
 
+    # CHECK EACH RESISTANCE
     for idx in local_max_idx:
 
         resistance_date = df.index[idx]
-        resistance_price = float(df.iloc[idx]["High"])
 
+        resistance_price = float(
+            df.iloc[idx]["High"]
+        )
+
+        # FUTURE DATA
         future_df = df.iloc[idx + 1:]
 
         for future_idx in range(len(future_df)):
 
-            low = float(future_df.iloc[future_idx]["Low"])
+            low = float(
+                future_df.iloc[future_idx]["Low"]
+            )
 
             if resistance_price == 0:
                 continue
 
             price_diff = (
-                abs(low - resistance_price) / resistance_price
+                abs(low - resistance_price)
+                / resistance_price
             )
 
+            # PRICE RETURNS NEAR RESISTANCE
             if price_diff <= tolerance:
 
+                # NEXT THREE CLOSES
                 close_series = (
                     future_df
-                    .iloc[future_idx:future_idx + 3]["Close"]
+                    .iloc[
+                        future_idx:
+                        future_idx + 3
+                    ]["Close"]
                     .values
                 )
 
+                # THREE RISING CLOSES
                 if len(close_series) == 3:
 
                     if (
                         close_series[1] > close_series[0]
-                        and close_series[2] > close_series[1]
+                        and
+                        close_series[2] > close_series[1]
                     ):
 
-                        support_date = future_df.index[future_idx]
+                        support_date = (
+                            future_df.index[future_idx]
+                        )
 
                         resistance_support.append(
                             (
@@ -192,7 +225,11 @@ def find_resistance_support(df, order=5, tolerance=0.01):
 # FUNCTION: DOWNLOAD STOCK DATA
 # ============================================================
 
-def download_stock_data(symbol, start_date, end_date):
+def download_stock_data(
+    symbol,
+    start_date,
+    end_date
+):
 
     ticker = symbol + ".NS"
 
@@ -200,10 +237,16 @@ def download_stock_data(symbol, start_date, end_date):
 
         data = yf.download(
             ticker,
-            start=pd.Timestamp(start_date).strftime("%Y-%m-%d"),
-            end=(
-                pd.Timestamp(end_date) + pd.Timedelta(days=1)
+
+            start=pd.Timestamp(
+                start_date
             ).strftime("%Y-%m-%d"),
+
+            end=(
+                pd.Timestamp(end_date)
+                + pd.Timedelta(days=1)
+            ).strftime("%Y-%m-%d"),
+
             progress=False,
             auto_adjust=False,
             threads=False
@@ -211,15 +254,25 @@ def download_stock_data(symbol, start_date, end_date):
 
     except Exception as e:
 
-        st.error(f"❌ Download failed: {e}")
+        st.error(
+            f"❌ Download failed: {e}"
+        )
+
         return pd.DataFrame()
 
+    # EMPTY DATA
     if data is None or data.empty:
+
         return pd.DataFrame()
 
-    required_columns = ["Open", "High", "Low", "Close"]
+    required_columns = [
+        "Open",
+        "High",
+        "Low",
+        "Close"
+    ]
 
-    # Handle yfinance MultiIndex columns
+    # HANDLE MULTIINDEX
     if isinstance(data.columns, pd.MultiIndex):
 
         extracted = {}
@@ -231,19 +284,26 @@ def download_stock_data(symbol, start_date, end_date):
             for col in data.columns:
 
                 col_values = [
-                    str(x).strip().lower() for x in col
+                    str(x).strip().lower()
+                    for x in col
                 ]
 
                 if column_name.lower() in col_values:
 
                     extracted[column_name] = data[col]
+
                     found = True
+
                     break
 
             if not found:
+
                 return pd.DataFrame()
 
-        data = pd.DataFrame(extracted, index=data.index)
+        data = pd.DataFrame(
+            extracted,
+            index=data.index
+        )
 
     else:
 
@@ -251,14 +311,16 @@ def download_stock_data(symbol, start_date, end_date):
             column in data.columns
             for column in required_columns
         ):
+
             return pd.DataFrame()
 
         data = data[required_columns].copy()
 
-    # Convert to numeric
+    # CONVERT NUMERIC
     for column in required_columns:
 
         if isinstance(data[column], pd.DataFrame):
+
             data[column] = data[column].iloc[:, 0]
 
         data[column] = pd.to_numeric(
@@ -266,9 +328,13 @@ def download_stock_data(symbol, start_date, end_date):
             errors="coerce"
         )
 
+    # CLEAN
     data = data.dropna()
 
-    data.index = pd.to_datetime(data.index)
+    data.index = pd.to_datetime(
+        data.index
+    )
+
     data = data.sort_index()
 
     return data
@@ -282,36 +348,47 @@ if not analyze:
 
     st.info(
         """
-        👆 Enter an **NSE Stock Symbol** and **START DATE**
-        using the settings above.
+        👆 Enter an **NSE Stock Symbol**, **START DATE**
+        and **END DATE** using the settings above.
 
         Then click **🔍 ANALYZE STOCK**.
         """
     )
 
     st.markdown("---")
+
     st.subheader("📚 How This Scanner Works")
 
     st.markdown(
         """
         ### 1️⃣ Resistance Detection
-        Local price highs are identified as potential resistance levels.
+
+        Local price highs are identified as potential
+        resistance levels.
 
         ### 2️⃣ Retest
-        The program checks whether price subsequently returns
-        within the selected tolerance of that resistance.
+
+        The program checks whether price subsequently
+        returns within the selected tolerance of that
+        resistance.
 
         ### 3️⃣ Support Confirmation
-        The next three closing prices must rise consecutively.
+
+        The next three closing prices must rise
+        consecutively.
 
         ### 4️⃣ Resistance → Support
+
         When these conditions are satisfied, the previous
         resistance level is classified as having become support.
 
         ### 5️⃣ Recent Month
-        The latest calendar month is highlighted on the chart.
+
+        The latest calendar month in the downloaded data
+        is highlighted on the chart.
 
         ### 6️⃣ Interactive Chart
+
         - 🔍 Zoom in and zoom out
         - 🖱️ Pan
         - 🏠 Reset zoom
@@ -322,20 +399,24 @@ if not analyze:
     )
 
     st.markdown("---")
+
     st.subheader("⚙️ Current Detection Rules")
 
-    rules_df = pd.DataFrame({
-        "Parameter": [
-            "Resistance",
-            "Tolerance",
-            "Support Confirmation"
-        ],
-        "Rule": [
-            "Local High",
-            f"±{tolerance_percent:.1f}%",
-            "3 consecutive rising closes"
-        ]
-    })
+    rules_df = pd.DataFrame(
+        {
+            "Parameter": [
+                "Resistance",
+                "Tolerance",
+                "Support Confirmation"
+            ],
+
+            "Rule": [
+                "Local High",
+                f"±{tolerance_percent:.1f}%",
+                "3 consecutive rising closes"
+            ]
+        }
+    )
 
     st.dataframe(
         rules_df,
@@ -346,7 +427,11 @@ if not analyze:
     st.markdown("---")
 
     st.caption(
-        "⚠️ Technical analysis rules do not guarantee future price movement."
+        """
+        ⚠️ This scanner uses predefined mathematical rules
+        for technical analysis. A detected Resistance →
+        Support level does not guarantee future price movement.
+        """
     )
 
 
@@ -356,23 +441,28 @@ if not analyze:
 
 if analyze:
 
+    # CHECK SYMBOL
     if not symbol:
 
-        st.warning("⚠️ Please enter an NSE stock symbol.")
+        st.warning(
+            "⚠️ Please enter an NSE stock symbol."
+        )
 
         st.stop()
 
-    if pd.Timestamp(start_date) >= pd.Timestamp(end_date):
+    # CHECK DATE RANGE
+    if start_date >= end_date:
 
-        st.error("❌ START DATE must be before END DATE.")
+        st.error(
+            "❌ START DATE must be before END DATE."
+        )
 
         st.stop()
 
-    # --------------------------------------------------------
     # DOWNLOAD DATA
-    # --------------------------------------------------------
-
-    with st.spinner(f"📥 Downloading data for {symbol}..."):
+    with st.spinner(
+        f"📥 Downloading data for {symbol}..."
+    ):
 
         df = download_stock_data(
             symbol,
@@ -380,50 +470,67 @@ if analyze:
             end_date
         )
 
+    # CHECK DATA
     if df.empty:
 
         st.error(
-            f"No data found for {symbol}. "
-            "Please check the NSE symbol and START DATE."
+            f"""
+            ❌ No data found for **{symbol}**.
+
+            Please check the NSE symbol,
+            START DATE and END DATE.
+            """
         )
 
         st.stop()
 
-    st.success(f"✅ {symbol} data downloaded successfully.")
+    st.success(
+        f"✅ {symbol} data downloaded successfully."
+    )
 
-    # --------------------------------------------------------
+    # ========================================================
     # BASIC INFORMATION
-    # --------------------------------------------------------
+    # ========================================================
 
     st.markdown("---")
-    st.subheader(f"📊 {symbol} Analysis")
+
+    st.subheader(
+        f"📊 {symbol} Analysis"
+    )
 
     c1, c2, c3, c4 = st.columns(4)
 
     with c1:
+
         st.metric(
             "Start Date",
             df.index.min().strftime("%d-%m-%Y")
         )
 
     with c2:
+
         st.metric(
             "Latest Date",
             df.index.max().strftime("%d-%m-%Y")
         )
 
     with c3:
-        st.metric("Trading Days", len(df))
+
+        st.metric(
+            "Trading Days",
+            len(df)
+        )
 
     with c4:
+
         st.metric(
             "Latest Close",
             f"₹{df['Close'].iloc[-1]:,.2f}"
         )
 
-    # --------------------------------------------------------
+    # ========================================================
     # RECENT MONTH
-    # --------------------------------------------------------
+    # ========================================================
 
     latest_date = df.index.max()
 
@@ -436,9 +543,11 @@ if analyze:
     )
 
     recent_month_end = (
-        recent_month_start + pd.offsets.MonthEnd(1)
+        recent_month_start
+        + pd.offsets.MonthEnd(1)
     )
 
+    # RECENT MONTH DISPLAY
     st.info(
         f"""
         📅 **Recent Month:**
@@ -448,9 +557,9 @@ if analyze:
         """
     )
 
-    # --------------------------------------------------------
+    # ========================================================
     # FIND RESISTANCE → SUPPORT
-    # --------------------------------------------------------
+    # ========================================================
 
     levels = find_resistance_support(
         df,
@@ -458,12 +567,15 @@ if analyze:
         tolerance=tolerance
     )
 
-    # --------------------------------------------------------
+    # ========================================================
     # LEVEL RESULTS
-    # --------------------------------------------------------
+    # ========================================================
 
     st.markdown("---")
-    st.subheader("🔁 Resistance → Support Levels")
+
+    st.subheader(
+        "🔁 Resistance → Support Levels"
+    )
 
     levels_df = pd.DataFrame(
         levels,
@@ -477,12 +589,16 @@ if analyze:
     if levels_df.empty:
 
         st.info(
-            "No Resistance → Support conversion was detected "
-            "for the selected period."
+            "No Resistance → Support conversion "
+            "was detected for the selected period."
         )
 
         recent_levels_df = pd.DataFrame(
-            columns=["Resistance Date", "Support Date", "Price"]
+            columns=[
+                "Resistance Date",
+                "Support Date",
+                "Price"
+            ]
         )
 
     else:
@@ -495,21 +611,28 @@ if analyze:
             levels_df["Support Date"]
         )
 
+        # RECENT LEVELS
         recent_levels_df = levels_df[
             (
-                levels_df["Support Date"] >= recent_month_start
+                levels_df["Support Date"]
+                >= recent_month_start
             )
             &
             (
-                levels_df["Support Date"] <= latest_date
+                levels_df["Support Date"]
+                <= latest_date
             )
         ].copy()
 
+        # RECENT LEVEL MESSAGE
         if not recent_levels_df.empty:
 
             st.success(
-                f"🔁 {len(recent_levels_df)} Resistance → Support "
-                "conversion(s) detected during the recent month."
+                f"""
+                🔁 **{len(recent_levels_df)}**
+                Resistance → Support conversion(s)
+                detected during the recent month.
+                """
             )
 
         else:
@@ -519,18 +642,22 @@ if analyze:
                 "detected during the recent month."
             )
 
+        # DISPLAY TABLE
         display_levels = levels_df.copy()
 
         display_levels["Resistance Date"] = (
-            display_levels["Resistance Date"].dt.strftime("%d-%m-%Y")
+            display_levels["Resistance Date"]
+            .dt.strftime("%d-%m-%Y")
         )
 
         display_levels["Support Date"] = (
-            display_levels["Support Date"].dt.strftime("%d-%m-%Y")
+            display_levels["Support Date"]
+            .dt.strftime("%d-%m-%Y")
         )
 
-        display_levels["Price"] = display_levels["Price"].map(
-            lambda x: f"₹{x:,.2f}"
+        display_levels["Price"] = (
+            display_levels["Price"]
+            .map(lambda x: f"₹{x:,.2f}")
         )
 
         st.dataframe(
@@ -539,22 +666,30 @@ if analyze:
             hide_index=True
         )
 
-    # --------------------------------------------------------
+    # ========================================================
     # INTERACTIVE CHART
-    # --------------------------------------------------------
+    # ========================================================
 
     st.markdown("---")
-    st.subheader("📈 Interactive Price Chart")
+
+    st.subheader(
+        "📈 Interactive Price Chart"
+    )
 
     fig = go.Figure()
 
+    # CLOSE PRICE
     fig.add_trace(
         go.Scatter(
             x=df.index,
             y=df["Close"],
             mode="lines",
             name="Close Price",
-            line=dict(width=2),
+
+            line=dict(
+                width=2
+            ),
+
             hovertemplate=(
                 "<b>Date:</b> %{x|%d-%m-%Y}"
                 "<br><b>Close:</b> ₹%{y:.2f}"
@@ -563,7 +698,7 @@ if analyze:
         )
     )
 
-    # Recent month highlight
+    # RECENT MONTH HIGHLIGHT
     fig.add_vrect(
         x0=recent_month_start,
         x1=recent_month_end,
@@ -574,12 +709,13 @@ if analyze:
         annotation_position="top left"
     )
 
-    # Resistance → Support markers
+    # RESISTANCE → SUPPORT LEVELS
     for res_date, sup_date, price in levels:
 
         res_timestamp = pd.Timestamp(res_date)
         sup_timestamp = pd.Timestamp(sup_date)
 
+        # HORIZONTAL LEVEL
         fig.add_hline(
             y=price,
             line_dash="dash",
@@ -588,7 +724,12 @@ if analyze:
             annotation_position="right"
         )
 
-        if df.index.min() <= res_timestamp <= df.index.max():
+        # RESISTANCE MARKER
+        if (
+            df.index.min()
+            <= res_timestamp
+            <= df.index.max()
+        ):
 
             fig.add_trace(
                 go.Scatter(
@@ -596,23 +737,32 @@ if analyze:
                     y=[price],
                     mode="markers+text",
                     name="Resistance",
+
                     marker=dict(
                         symbol="triangle-up",
                         size=12
                     ),
+
                     text=[f"R ₹{price:.2f}"],
                     textposition="top center",
+
                     hovertemplate=(
                         "<b>Resistance</b>"
                         "<br>Date: %{x|%d-%m-%Y}"
                         "<br>Price: ₹%{y:.2f}"
                         "<extra></extra>"
                     ),
+
                     showlegend=False
                 )
             )
 
-        if df.index.min() <= sup_timestamp <= df.index.max():
+        # SUPPORT MARKER
+        if (
+            df.index.min()
+            <= sup_timestamp
+            <= df.index.max()
+        ):
 
             fig.add_trace(
                 go.Scatter(
@@ -620,36 +770,46 @@ if analyze:
                     y=[price],
                     mode="markers+text",
                     name="Resistance → Support",
+
                     marker=dict(
                         symbol="triangle-down",
                         size=12
                     ),
+
                     text=[f"R→S ₹{price:.2f}"],
                     textposition="bottom center",
+
                     hovertemplate=(
                         "<b>Resistance → Support</b>"
                         "<br>Date: %{x|%d-%m-%Y}"
                         "<br>Price: ₹%{y:.2f}"
                         "<extra></extra>"
                     ),
+
                     showlegend=False
                 )
             )
 
-    # --------------------------------------------------------
+    # ========================================================
     # CHART LAYOUT
-    # --------------------------------------------------------
+    # ========================================================
 
     fig.update_layout(
         title=dict(
             text=f"{symbol} — Resistance Became Support",
             x=0.5
         ),
+
+        # X AXIS
         xaxis=dict(
             title="Date",
             showgrid=True,
             fixedrange=False,
-            rangeslider=dict(visible=True),
+
+            rangeslider=dict(
+                visible=True
+            ),
+
             rangeselector=dict(
                 buttons=[
                     dict(
@@ -683,13 +843,17 @@ if analyze:
                 ]
             )
         ),
+
+        # Y AXIS
         yaxis=dict(
             title="Price (₹)",
             showgrid=True,
             fixedrange=False
         ),
+
         hovermode="x unified",
         height=700,
+
         margin=dict(
             l=60,
             r=60,
@@ -698,58 +862,81 @@ if analyze:
         )
     )
 
+    # DISPLAY CHART
     st.plotly_chart(
         fig,
         use_container_width=True,
+
         config={
             "scrollZoom": True,
             "displaylogo": False,
+
             "modeBarButtonsToAdd": [
                 "drawline",
                 "drawopenpath",
                 "eraseshape"
             ],
+
             "responsive": True
         }
     )
 
-    # --------------------------------------------------------
+    # ========================================================
     # RECENT MONTH DATA
-    # --------------------------------------------------------
+    # ========================================================
 
     st.markdown("---")
-    st.subheader("📅 Recent Month Data — Latest First")
+
+    st.subheader(
+        "📅 Recent Month Data — Latest First"
+    )
 
     recent_data = df[
-        (df.index >= recent_month_start)
+        (
+            df.index >= recent_month_start
+        )
         &
-        (df.index <= latest_date)
+        (
+            df.index <= latest_date
+        )
     ].copy()
 
-    recent_data = recent_data.sort_index(ascending=False)
+    recent_data = recent_data.sort_index(
+        ascending=False
+    )
 
     recent_display = recent_data[
-        ["Open", "High", "Low", "Close"]
+        [
+            "Open",
+            "High",
+            "Low",
+            "Close"
+        ]
     ].copy()
 
     st.dataframe(
-        recent_display.style.format({
-            "Open": "₹{:.2f}",
-            "High": "₹{:.2f}",
-            "Low": "₹{:.2f}",
-            "Close": "₹{:.2f}"
-        }),
+        recent_display.style.format(
+            {
+                "Open": "₹{:.2f}",
+                "High": "₹{:.2f}",
+                "Low": "₹{:.2f}",
+                "Close": "₹{:.2f}"
+            }
+        ),
         use_container_width=True
     )
 
-    # --------------------------------------------------------
+    # ========================================================
     # RECENT R → S TABLE
-    # --------------------------------------------------------
+    # ========================================================
 
     if not levels_df.empty:
 
         st.markdown("---")
-        st.subheader("🔁 Recent Month R → S Conversions")
+
+        st.subheader(
+            "🔁 Recent Month R → S Conversions"
+        )
 
         if recent_levels_df.empty:
 
@@ -790,23 +977,34 @@ if analyze:
                 hide_index=True
             )
 
-    # --------------------------------------------------------
+    # ========================================================
     # DOWNLOAD PRICE DATA
-    # --------------------------------------------------------
+    # ========================================================
 
     st.markdown("---")
-    st.subheader("💾 Download Analysis")
+
+    st.subheader(
+        "💾 Download Analysis"
+    )
 
     csv_df = df.copy()
+
     csv_df.index.name = "Date"
 
     csv_df = (
         csv_df
         .reset_index()
-        .sort_values("Date", ascending=False)
+        .sort_values(
+            "Date",
+            ascending=False
+        )
     )
 
-    csv = csv_df.to_csv(index=False).encode("utf-8")
+    csv = (
+        csv_df
+        .to_csv(index=False)
+        .encode("utf-8")
+    )
 
     st.download_button(
         label="⬇️ Download Price Data CSV",
@@ -816,9 +1014,9 @@ if analyze:
         use_container_width=True
     )
 
-    # --------------------------------------------------------
+    # ========================================================
     # DOWNLOAD R → S DATA
-    # --------------------------------------------------------
+    # ========================================================
 
     if levels:
 
@@ -832,14 +1030,20 @@ if analyze:
         )
 
         rs_csv_df["Resistance Date"] = (
-            rs_csv_df["Resistance Date"].dt.strftime("%d-%m-%Y")
+            rs_csv_df["Resistance Date"]
+            .dt.strftime("%d-%m-%Y")
         )
 
         rs_csv_df["Support Date"] = (
-            rs_csv_df["Support Date"].dt.strftime("%d-%m-%Y")
+            rs_csv_df["Support Date"]
+            .dt.strftime("%d-%m-%Y")
         )
 
-        rs_csv = rs_csv_df.to_csv(index=False).encode("utf-8")
+        rs_csv = (
+            rs_csv_df
+            .to_csv(index=False)
+            .encode("utf-8")
+        )
 
         st.download_button(
             label="⬇️ Download R → S Levels CSV",
