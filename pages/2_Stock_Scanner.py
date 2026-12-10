@@ -14,7 +14,6 @@ import streamlit as st
 import yfinance as yf
 
 
-from ui_theme import apply_theme, render_navigation, render_hero
 
 st.set_page_config(
     page_title="Stock Scanner",
@@ -22,8 +21,7 @@ st.set_page_config(
     layout="wide"
 )
 
-apply_theme()
-render_navigation()
+
 
 st.title("🚀 Stock Scanner")
 st.caption("Technical + Fundamental + Shareholding screening model")
