@@ -34,9 +34,9 @@ def apply_theme():
         """
         <style>
 
-        /* ======================================
+        /* ========================================
            GLOBAL COLORS
-        ====================================== */
+        ======================================== */
 
         :root {
             --ink: #17243b;
@@ -47,10 +47,9 @@ def apply_theme():
             --teal: #0f9d91;
         }
 
-
-        /* ======================================
+        /* ========================================
            MAIN BACKGROUND
-        ====================================== */
+        ======================================== */
 
         .stApp {
             background:
@@ -69,10 +68,9 @@ def apply_theme():
             color: var(--ink);
         }
 
-
-        /* ======================================
+        /* ========================================
            HIDE LEFT SIDEBAR
-        ====================================== */
+        ======================================== */
 
         [data-testid="stSidebar"] {
             display: none !important;
@@ -82,21 +80,21 @@ def apply_theme():
             display: none !important;
         }
 
-
-        /* ======================================
+        /* ========================================
            MAIN CONTENT WIDTH
-        ====================================== */
+        ======================================== */
 
         .block-container {
-            max-width: 1600px;
+            max-width: 1700px;
             padding-top: 1rem;
             padding-bottom: 3rem;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
         }
 
-
-        /* ======================================
+        /* ========================================
            HEADINGS
-        ====================================== */
+        ======================================== */
 
         h1, h2, h3 {
             color: #14233d !important;
@@ -107,10 +105,9 @@ def apply_theme():
             font-weight: 800 !important;
         }
 
-
-        /* ======================================
+        /* ========================================
            METRIC CARDS
-        ====================================== */
+        ======================================== */
 
         [data-testid="stMetric"] {
             background: linear-gradient(
@@ -121,7 +118,6 @@ def apply_theme():
 
             border: 1px solid #e1e8f5;
             border-radius: 16px;
-
             padding: 15px 17px;
 
             box-shadow:
@@ -138,20 +134,18 @@ def apply_theme():
             font-weight: 800;
         }
 
-
-        /* ======================================
+        /* ========================================
            CONTAINERS
-        ====================================== */
+        ======================================== */
 
         [data-testid="stVerticalBlockBorderWrapper"] > div {
             border-radius: 16px !important;
             border-color: #e3e9f3 !important;
         }
 
-
-        /* ======================================
+        /* ========================================
            BUTTONS
-        ====================================== */
+        ======================================== */
 
         div.stButton > button,
         div.stDownloadButton > button,
@@ -178,15 +172,13 @@ def apply_theme():
         div.stButton > button:hover,
         div.stDownloadButton > button:hover,
         a[data-testid="stLinkButton"]:hover {
-
             transform: translateY(-2px);
             color: white;
         }
 
-
-        /* ======================================
+        /* ========================================
            DATA TABLES
-        ====================================== */
+        ======================================== */
 
         [data-testid="stDataFrame"] {
             border: 1px solid #e4eaf3;
@@ -194,87 +186,74 @@ def apply_theme():
             overflow: hidden;
         }
 
-
-        /* ======================================
-           TOP NAVIGATION BAR
-        ====================================== */
+        /* ========================================
+           NAVIGATION HEADER
+        ======================================== */
 
         .sr-navigation-header {
-
-            position: relative;
-
             background: rgba(255,255,255,.97);
-
             border: 1px solid #e0e7f2;
-
             border-radius: 14px;
 
-            padding: 12px 16px;
-
-            margin-bottom: 12px;
+            padding: 13px 17px;
+            margin-bottom: 10px;
 
             box-shadow:
                 0 4px 15px rgba(29,52,92,.06);
         }
 
-
         .sr-navigation-title {
-
             font-size: 12px;
-
             font-weight: 800;
-
             letter-spacing: .12em;
-
             color: #64748b;
-
-            margin-bottom: 8px;
         }
 
+        .sr-navigation-subtitle {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 3px;
+        }
 
-        /* ======================================
-           STREAMLIT PAGE LINKS
-        ====================================== */
+        /* ========================================
+           PAGE LINK CONTAINER
+        ======================================== */
 
-        [data-testid="stPageLink"] {
+        div[data-testid="stPageLink"] {
             width: 100%;
+            min-width: 0;
             margin: 0 !important;
         }
 
-        [data-testid="stPageLink"] a {
+        /* Support both Streamlit page-link structures */
+
+        div[data-testid="stPageLink"] > a,
+        div[data-testid="stPageLink"] a {
 
             box-sizing: border-box;
-
             width: 100%;
-
-            min-height: 46px;
+            min-height: 48px;
 
             display: flex;
-
             align-items: center;
-
             justify-content: center;
 
             padding: 7px 5px;
 
-            border-radius: 10px;
+            border-radius: 11px;
 
             color: #24416d !important;
-
             background: #ffffff;
 
             border: 1px solid #dfe7f4;
 
             text-decoration: none !important;
 
-            font-size: 12px;
-
-            line-height: 1.3;
-
+            font-size: 11px;
+            line-height: 1.25;
             font-weight: 750;
 
             text-align: center;
-
             white-space: normal;
 
             box-shadow:
@@ -283,10 +262,22 @@ def apply_theme():
             transition: all .2s ease;
         }
 
+        /* Link text */
 
-        /* HOVER EFFECT */
+        div[data-testid="stPageLink"] p {
+            margin: 0 !important;
+            font-size: inherit !important;
+            font-weight: inherit !important;
+            line-height: inherit !important;
+            text-align: center !important;
+        }
 
-        [data-testid="stPageLink"] a:hover {
+        /* ========================================
+           NAVIGATION HOVER
+        ======================================== */
+
+        div[data-testid="stPageLink"] > a:hover,
+        div[data-testid="stPageLink"] a:hover {
 
             color: white !important;
 
@@ -304,10 +295,12 @@ def apply_theme():
                 0 6px 15px rgba(37,99,235,.20);
         }
 
+        /* ========================================
+           ACTIVE PAGE
+        ======================================== */
 
-        /* ACTIVE PAGE */
-
-        [data-testid="stPageLink"] a[aria-current="page"] {
+        div[data-testid="stPageLink"] > a[aria-current="page"],
+        div[data-testid="stPageLink"] a[aria-current="page"] {
 
             color: white !important;
 
@@ -323,17 +316,23 @@ def apply_theme():
                 0 5px 14px rgba(37,99,235,.22);
         }
 
+        /* ========================================
+           NAVIGATION COLUMNS
+        ======================================== */
 
-        /* ======================================
+        .sr-nav-columns [data-testid="column"] {
+            min-width: 0 !important;
+            padding-left: 3px !important;
+            padding-right: 3px !important;
+        }
+
+        /* ========================================
            HERO SECTION
-        ====================================== */
+        ======================================== */
 
         .sr-hero {
-
             padding: 22px 25px;
-
             border-radius: 20px;
-
             color: white;
 
             background: linear-gradient(
@@ -350,9 +349,7 @@ def apply_theme():
         }
 
         .sr-hero h1 {
-
             color: white !important;
-
             margin: 0 0 5px 0;
 
             font-size: clamp(
@@ -367,10 +364,9 @@ def apply_theme():
             margin: 0;
         }
 
-
-        /* ======================================
-           TABLET / MOBILE RESPONSIVENESS
-        ====================================== */
+        /* ========================================
+           RESPONSIVE DESIGN
+        ======================================== */
 
         @media (max-width: 1100px) {
 
@@ -379,7 +375,8 @@ def apply_theme():
                 padding-right: 1rem;
             }
 
-            [data-testid="stPageLink"] a {
+            div[data-testid="stPageLink"] > a,
+            div[data-testid="stPageLink"] a {
                 font-size: 10px;
                 padding: 6px 3px;
             }
@@ -392,7 +389,8 @@ def apply_theme():
                 padding-right: .5rem;
             }
 
-            [data-testid="stPageLink"] a {
+            div[data-testid="stPageLink"] > a,
+            div[data-testid="stPageLink"] a {
                 font-size: 9px;
                 min-height: 42px;
                 padding: 5px 2px;
@@ -421,12 +419,21 @@ def render_navigation(active=""):
                 MARKET RESEARCH WORKSPACE
             </div>
 
+            <div class="sr-navigation-subtitle">
+                Developed by SUJOY ROY
+            </div>
+
         </div>
         """,
         unsafe_allow_html=True
     )
 
-    # Eight navigation tabs in one horizontal row.
+    # Eight navigation links in one horizontal row.
+    st.markdown(
+        '<div class="sr-nav-columns"></div>',
+        unsafe_allow_html=True
+    )
+
     columns = st.columns(
         [0.85, 1.12, 1.0, 1.12, 1.45, 1.05, 1.25, 1.4],
         gap="small"
@@ -441,6 +448,23 @@ def render_navigation(active=""):
                 label=label,
                 use_container_width=True
             )
+
+    st.markdown(
+        """
+        <div style="
+            height: 1px;
+            background: linear-gradient(
+                90deg,
+                #2563eb,
+                #7c3aed,
+                #0f9d91
+            );
+            margin-top: 12px;
+            margin-bottom: 18px;
+        "></div>
+        """,
+        unsafe_allow_html=True
+    )
 
 
 # ============================================================
