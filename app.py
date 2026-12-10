@@ -20,7 +20,21 @@ st.set_page_config(
     page_icon="📊",
     layout="wide"
 )
+from ui_theme import (
+    apply_theme,
+    render_navigation,
+    render_hero
+)
 
+st.set_page_config(
+    page_title="NSE Stock Analyzer",
+    page_icon="📊",
+    layout="wide",
+    initial_sidebar_state="collapsed"
+)
+
+apply_theme()
+render_navigation()
 apply_theme()
 render_navigation()
 
