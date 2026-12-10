@@ -770,231 +770,119 @@ apply_theme()
 
 st.markdown("""
 <style>
-
-/* ==========================================================
-   TOP NAVIGATION CONTAINER
-   ========================================================== */
-
+/* TOP NAVIGATION BAR */
 [data-testid="stNav"] {
     background: transparent !important;
-    padding: 8px 4px 14px 4px !important;
+    padding: 9px 5px 15px !important;
 }
-
-/* Navigation links container */
 
 [data-testid="stNav"] [data-testid="stNavLinkContainer"] {
-    gap: 9px !important;
+    gap: 10px !important;
 }
 
-/* ==========================================================
-   COMMON NAVIGATION BUTTON DESIGN
-   ========================================================== */
-
+/* COMMON TAB STYLE */
 [data-testid="stNav"] [data-testid="stNavLink"] {
-
-    border-radius: 11px !important;
-
-    padding: 10px 15px !important;
-
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 44px !important;
+    padding: 10px 16px !important;
     margin: 3px 2px !important;
-
-    min-height: 43px !important;
-
-    border: 1px solid #d5deeb !important;
-
-    background: #edf2f8 !important;
-
-    color: #26364a !important;
-
-    font-weight: 750 !important;
-
-    font-size: 13px !important;
-
-    transition:
-        all 0.28s ease-in-out !important;
-
-    box-shadow:
-        0 2px 5px rgba(0,0,0,0.06) !important;
-
+    border: 2px solid transparent !important;
+    border-radius: 12px !important;
+    color: #172033 !important;
+    font-size: 14px !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.15px !important;
+    text-shadow: none !important;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.10) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease,
+                filter 0.2s ease !important;
 }
 
-/* ==========================================================
-   INDIVIDUAL TAB COLOURS
-   ========================================================== */
-
-/* 1. ANALYZER */
-
+/* Individual tab colours */
 [data-testid="stNav"] [data-testid="stNavLink"]:nth-of-type(1) {
-    background: #dbeafe !important;
-    border-color: #93c5fd !important;
+    background: #bbf7d0 !important; border-color: #16a34a !important;
 }
-
-/* 2. NEWS */
-
 [data-testid="stNav"] [data-testid="stNavLink"]:nth-of-type(2) {
-    background: #fce7f3 !important;
-    border-color: #f9a8d4 !important;
+    background: #bfdbfe !important; border-color: #2563eb !important;
 }
-
-/* 3. STOCK SCANNER */
-
 [data-testid="stNav"] [data-testid="stNavLink"]:nth-of-type(3) {
-    background: #dcfce7 !important;
-    border-color: #86efac !important;
+    background: #fed7aa !important; border-color: #ea580c !important;
 }
-
-/* 4. RSI14 BACKTEST */
-
 [data-testid="stNav"] [data-testid="stNavLink"]:nth-of-type(4) {
-    background: #fef3c7 !important;
-    border-color: #fcd34d !important;
+    background: #ddd6fe !important; border-color: #7c3aed !important;
 }
-
-/* 5. MINERVINI STAGE */
-
 [data-testid="stNav"] [data-testid="stNavLink"]:nth-of-type(5) {
-    background: #ede9fe !important;
-    border-color: #c4b5fd !important;
+    background: #fbcfe8 !important; border-color: #db2777 !important;
 }
-
-/* 6. RESISTANCE TO SUPPORT */
-
 [data-testid="stNav"] [data-testid="stNavLink"]:nth-of-type(6) {
-    background: #ffedd5 !important;
-    border-color: #fdba74 !important;
+    background: #a5f3fc !important; border-color: #0891b2 !important;
 }
-
-/* 7. BJ EXPERT SCAN */
-
 [data-testid="stNav"] [data-testid="stNavLink"]:nth-of-type(7) {
-    background: #cffafe !important;
-    border-color: #67e8f9 !important;
+    background: #fde68a !important; border-color: #ca8a04 !important;
 }
-
-/* 8. LONG CONSOLIDATION */
-
 [data-testid="stNav"] [data-testid="stNavLink"]:nth-of-type(8) {
-    background: #f3e8ff !important;
-    border-color: #d8b4fe !important;
+    background: #e9d5ff !important; border-color: #9333ea !important;
 }
-
-/* 9. MULTIBAGGER */
-
 [data-testid="stNav"] [data-testid="stNavLink"]:nth-of-type(9) {
-    background: #fee2e2 !important;
-    border-color: #fca5a5 !important;
+    background: #fecaca !important; border-color: #dc2626 !important;
 }
 
-/* ==========================================================
-   HOVER EFFECT
-   ========================================================== */
+/* Make label and icon bold and readable */
+[data-testid="stNav"] [data-testid="stNavLink"] *,
+[data-testid="stNav"] [data-testid="stNavLink"] p {
+    color: #172033 !important;
+    font-weight: 900 !important;
+    font-size: 14px !important;
+    margin: 0 !important;
+}
+[data-testid="stNav"] [data-testid="stNavLink"] svg {
+    width: 18px !important;
+    height: 18px !important;
+    margin-right: 6px !important;
+}
 
+/* Hover effect */
 [data-testid="stNav"] [data-testid="stNavLink"]:hover {
-
-    transform: translateY(-4px) scale(1.025) !important;
-
-    box-shadow:
-        0 7px 16px rgba(0,0,0,0.16) !important;
-
-    border-color: #2563eb !important;
-
-    filter: brightness(0.96);
-
+    transform: translateY(-3px) scale(1.025) !important;
+    filter: saturate(1.15) brightness(0.98) !important;
+    box-shadow: 0 7px 15px rgba(15, 23, 42, 0.20) !important;
 }
 
-/* ==========================================================
-   SELECTED / ACTIVE NAVIGATION TAB
-   ========================================================== */
-
+/* Active page: strong gradient with white text */
 [data-testid="stNav"] [data-testid="stNavLink"][aria-current="page"],
 [data-testid="stNav"] [data-testid="stNavLink"][aria-selected="true"] {
-
-    background: linear-gradient(
-        135deg,
-        #1565c0,
-        #6d28d9,
-        #9333ea
-    ) !important;
-
+    background: linear-gradient(135deg, #123c8c, #6d28d9) !important;
+    border: 2px solid #312e81 !important;
     color: #ffffff !important;
-
-    border: 1px solid #5b21b6 !important;
-
-    font-weight: 800 !important;
-
-    box-shadow:
-        0 5px 15px rgba(91,33,182,0.30) !important;
-
+    box-shadow: 0 5px 16px rgba(49, 46, 129, 0.35) !important;
     transform: translateY(-2px) !important;
-
 }
-
-/* Active tab text */
-
 [data-testid="stNav"] [data-testid="stNavLink"][aria-current="page"] *,
 [data-testid="stNav"] [data-testid="stNavLink"][aria-selected="true"] * {
-
     color: #ffffff !important;
-
+    font-weight: 900 !important;
 }
 
-/* ==========================================================
-   ICON STYLING
-   ========================================================== */
-
-[data-testid="stNav"] [data-testid="stNavLink"] svg {
-
-    width: 17px !important;
-    height: 17px !important;
-
-    margin-right: 5px !important;
-
-}
-
-/* ==========================================================
-   NAVIGATION TEXT
-   ========================================================== */
-
-[data-testid="stNav"] [data-testid="stNavLink"] p {
-
-    font-size: 13px !important;
-
-    font-weight: 750 !important;
-
-    margin: 0 !important;
-
-}
-
-/* ==========================================================
-   RESPONSIVE DESIGN
-   ========================================================== */
-
+/* Responsive sizing */
 @media (max-width: 1100px) {
-
     [data-testid="stNav"] [data-testid="stNavLink"] {
-
         padding: 8px 10px !important;
-
         font-size: 12px !important;
-
     }
-
 }
-
 @media (max-width: 650px) {
-
     [data-testid="stNav"] [data-testid="stNavLink"] {
-
-        padding: 7px 9px !important;
-
-        margin: 3px !important;
-
+        padding: 7px 8px !important;
+        margin: 2px !important;
         font-size: 11px !important;
-
     }
-
+    [data-testid="stNav"] [data-testid="stNavLink"] *,
+    [data-testid="stNav"] [data-testid="stNavLink"] p {
+        font-size: 11px !important;
+    }
 }
-
 </style>
 """, unsafe_allow_html=True)
 
