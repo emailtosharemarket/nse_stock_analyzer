@@ -45,6 +45,7 @@ with st.expander("Scanner methodology", expanded=False):
         - Backtest entry: next session open; exits: close after 5/10/20/30 trading sessions.
 
         The thresholds are screening defaults, not universal market laws.
+
         Yahoo Finance may omit or delay symbols and is not an exchange-grade execution feed.
         """
     )
@@ -116,7 +117,11 @@ with st.sidebar:
 # ============================================================
 
 scan_tab, backtest_tab, help_tab = st.tabs(
-    ["🔎 Live Scanner", "🧪 Historical Backtest", "📘 How to use"]
+    [
+        "🔎 Live Scanner",
+        "🧪 Historical Backtest",
+        "📘 How to use"
+    ]
 )
 
 
@@ -161,6 +166,7 @@ def fetch_all_prices(symbols, period_value, batch):
         )
 
         try:
+
             data = cached_download(
                 tuple(chunk),
                 period_value
@@ -169,6 +175,7 @@ def fetch_all_prices(symbols, period_value, batch):
             collected.update(data)
 
         except Exception as exc:
+
             st.warning(
                 f"Batch {n} could not be downloaded: {exc}"
             )
@@ -194,6 +201,7 @@ with scan_tab:
     left, right = st.columns([1, 2])
 
     with left:
+
         scan_scope = st.radio(
             "Universe",
             ["Full NSE EQ", "Enter symbols"],
@@ -201,6 +209,7 @@ with scan_tab:
         )
 
     with right:
+
         manual_symbols = st.text_input(
             "Symbols (only for Enter symbols)",
             placeholder="RELIANCE,TCS,INFY,HDFCBANK,ICICIBANK"
@@ -231,9 +240,11 @@ with scan_tab:
                 )
 
                 if not symbols:
+
                     st.warning(
                         "Please enter at least one NSE symbol."
                     )
+
                     st.stop()
 
             else:
@@ -241,6 +252,7 @@ with scan_tab:
                 with st.spinner(
                     "Loading current NSE equity universe…"
                 ):
+
                     universe = cached_universe(include_etfs)
 
                 symbols = universe["SYMBOL"].tolist()
@@ -294,6 +306,7 @@ with scan_tab:
                 )
 
                 if i % 25 == 0:
+
                     status.info(
                         f"Analysed {i:,}/{len(price_data):,} "
                         "downloaded symbols…"
@@ -375,11 +388,18 @@ with scan_tab:
             hide_index=True
         )
 
+        # ----------------------------------------------------
+        # DOWNLOAD SCANNER RESULTS
+        # Filename: lon_con_br_DDMMYYYYHHMMSS.csv
+        # ----------------------------------------------------
+
         st.download_button(
             "⬇️ Download scanner results CSV",
-            view.to_csv(index=False).encode("utf-8"),
-            "long_consolidation_breakout_scan.csv",
-            "text/csv"
+            data=view.to_csv(index=False).encode("utf-8"),
+            file_name=download_filename(
+                "lon_con_br.csv"
+            ),
+            mime="text/csv"
         )
 
     errors = st.session_state.get(
@@ -530,11 +550,17 @@ with backtest_tab:
             hide_index=True
         )
 
+        # ----------------------------------------------------
+        # DOWNLOAD BACKTEST SUMMARY
+        # ----------------------------------------------------
+
         st.download_button(
             "⬇️ Download backtest summary CSV",
-            summary.to_csv(index=False).encode("utf-8"),
-            "breakout_backtest_summary.csv",
-            "text/csv"
+            data=summary.to_csv(index=False).encode("utf-8"),
+            file_name=download_filename(
+                "lon_con_br_summary.csv"
+            ),
+            mime="text/csv"
         )
 
         st.subheader("Historical trades")
@@ -545,11 +571,17 @@ with backtest_tab:
             hide_index=True
         )
 
+        # ----------------------------------------------------
+        # DOWNLOAD HISTORICAL TRADES
+        # ----------------------------------------------------
+
         st.download_button(
             "⬇️ Download historical trades CSV",
-            trades.to_csv(index=False).encode("utf-8"),
-            "breakout_backtest_trades.csv",
-            "text/csv"
+            data=trades.to_csv(index=False).encode("utf-8"),
+            file_name=download_filename(
+                "lon_con_br_trades.csv"
+            ),
+            mime="text/csv"
         )
 
 
