@@ -1,7 +1,7 @@
 
 # ============================================================
 # NSE STOCK ANALYZER
-# Central App + Horizontal Top Navigation
+# Central App + Colourful Horizontal Top Navigation
 # Global Download Filename System
 # Developed by SUJOY ROY
 # ============================================================
@@ -10,7 +10,6 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
-
 import os
 
 from datetime import datetime, timedelta
@@ -37,13 +36,9 @@ st.set_page_config(
 
 def download_filename(original_filename):
 
-    name, extension = os.path.splitext(
-        original_filename
-    )
+    name, extension = os.path.splitext(original_filename)
 
-    timestamp = datetime.now().strftime(
-        "%d%m%Y%H%M%S"
-    )
+    timestamp = datetime.now().strftime("%d%m%Y%H%M%S")
 
     return f"{name}_{timestamp}{extension}"
 
@@ -55,11 +50,9 @@ def download_filename(original_filename):
 def fetch_nse_data(symbol):
 
     today = datetime.now().date()
-
     start_date = today - timedelta(days=190)
 
     all_data = []
-
     current_start = start_date
 
     while current_start <= today:
@@ -69,13 +62,8 @@ def fetch_nse_data(symbol):
             today
         )
 
-        from_date = current_start.strftime(
-            "%d-%m-%Y"
-        )
-
-        to_date = current_end.strftime(
-            "%d-%m-%Y"
-        )
+        from_date = current_start.strftime("%d-%m-%Y")
+        to_date = current_end.strftime("%d-%m-%Y")
 
         try:
 
@@ -86,10 +74,7 @@ def fetch_nse_data(symbol):
             )
 
             if temp is not None and not temp.empty:
-
-                all_data.append(
-                    temp.copy()
-                )
+                all_data.append(temp.copy())
 
         except Exception as exc:
 
@@ -98,18 +83,12 @@ def fetch_nse_data(symbol):
                 f"{from_date} to {to_date}: {exc}"
             )
 
-        current_start = (
-            current_end + timedelta(days=1)
-        )
+        current_start = current_end + timedelta(days=1)
 
     if not all_data:
-
         return pd.DataFrame()
 
-    df = pd.concat(
-        all_data,
-        ignore_index=True
-    )
+    df = pd.concat(all_data, ignore_index=True)
 
     if "Date" in df.columns:
 
@@ -142,9 +121,7 @@ def analyzer_page():
     # SIGNAL LOGIC
     # --------------------------------------------------------
 
-    st.markdown(
-        "### 📌 Signal Logic"
-    )
+    st.markdown("### 📌 Signal Logic")
 
     c1, c2, c3, c4 = st.columns(4)
 
@@ -184,9 +161,7 @@ def analyzer_page():
     # STOCK INPUT
     # --------------------------------------------------------
 
-    st.markdown(
-        "### 🔎 Stock Analysis"
-    )
+    st.markdown("### 🔎 Stock Analysis")
 
     NAME = st.text_input(
         "Enter NSE Stock Symbol",
@@ -208,9 +183,7 @@ def analyzer_page():
 
     try:
 
-        with st.spinner(
-            f"Fetching NSE data for {NAME}..."
-        ):
+        with st.spinner(f"Fetching NSE data for {NAME}..."):
 
             df = fetch_nse_data(NAME)
 
@@ -234,10 +207,7 @@ def analyzer_page():
 
         if "Date" not in df.columns:
 
-            st.error(
-                "Date column was not found in NSE data."
-            )
-
+            st.error("Date column was not found in NSE data.")
             return
 
         df["Date"] = pd.to_datetime(
@@ -246,9 +216,7 @@ def analyzer_page():
             dayfirst=True
         )
 
-        df = df.dropna(
-            subset=["Date"]
-        )
+        df = df.dropna(subset=["Date"])
 
         df = df.sort_values(
             "Date",
@@ -257,14 +225,10 @@ def analyzer_page():
 
         if df.empty:
 
-            st.error(
-                "No valid trading dates were received."
-            )
-
+            st.error("No valid trading dates were received.")
             return
 
         latest_nse_date = df["Date"].max()
-
         oldest_nse_date = df["Date"].min()
 
         st.info(
@@ -298,11 +262,7 @@ def analyzer_page():
                 "Total traded quantity column was not found."
             )
 
-            st.write(
-                "Available columns:",
-                df.columns.tolist()
-            )
-
+            st.write("Available columns:", df.columns.tolist())
             return
 
         df.rename(
@@ -335,11 +295,7 @@ def analyzer_page():
                 f"Missing required NSE columns: {missing_cols}"
             )
 
-            st.write(
-                "Available columns:",
-                df.columns.tolist()
-            )
-
+            st.write("Available columns:", df.columns.tolist())
             return
 
         df = df[required_cols].copy()
@@ -376,9 +332,7 @@ def analyzer_page():
                 errors="coerce"
             )
 
-        df = df.dropna(
-            subset=["Date", "ClosePrice"]
-        )
+        df = df.dropna(subset=["Date", "ClosePrice"])
 
         df = df.sort_values(
             "Date",
@@ -387,17 +341,12 @@ def analyzer_page():
 
         if df.empty:
 
-            st.error(
-                "No valid NSE records available."
-            )
-
+            st.error("No valid NSE records available.")
             return
 
-        df["No.ofTrades"] = (
-            df["No.ofTrades"].replace(
-                0,
-                np.nan
-            )
+        df["No.ofTrades"] = df["No.ofTrades"].replace(
+            0,
+            np.nan
         )
 
         # ====================================================
@@ -409,23 +358,11 @@ def analyzer_page():
             df["No.ofTrades"]
         ).round(2)
 
-        avgACTION = df["ACTION"].mean(
-            skipna=True
-        )
+        avgACTION = df["ACTION"].mean(skipna=True)
+        avgDEL = df["%DlyQttoTradedQty"].mean(skipna=True)
 
-        avgDEL = df["%DlyQttoTradedQty"].mean(
-            skipna=True
-        )
-
-        df["avgACTION"] = round(
-            avgACTION,
-            2
-        )
-
-        df["avg%DEL"] = round(
-            avgDEL,
-            2
-        )
+        df["avgACTION"] = round(avgACTION, 2)
+        df["avg%DEL"] = round(avgDEL, 2)
 
         # ====================================================
         # PERCENTAGE CHANGE
@@ -466,9 +403,7 @@ def analyzer_page():
             ).round(2)
         )
 
-        df["%CHANGE"] = (
-            df["%iCHANGE"].shift(-1).round(2)
-        )
+        df["%CHANGE"] = df["%iCHANGE"].shift(-1).round(2)
 
         # ====================================================
         # SIGNAL GENERATION
@@ -513,14 +448,11 @@ def analyzer_page():
         # ====================================================
 
         current = df.iloc[0]
-
         current_date = current["Date"]
 
         st.divider()
 
-        st.subheader(
-            "📌 Latest NSE Trading Day"
-        )
+        st.subheader("📌 Latest NSE Trading Day")
 
         st.success(
             f"📅 {current_date.strftime('%d-%b-%Y')}"
@@ -559,7 +491,7 @@ def analyzer_page():
             "ACTION vs Avg",
             (
                 f"{current['%chngACT']:.2f}%"
-                if pd.notna(current['%chngACT'])
+                if pd.notna(current["%chngACT"])
                 else "N/A"
             )
         )
@@ -568,7 +500,7 @@ def analyzer_page():
             "DEL vs Avg",
             (
                 f"{current['%chngDEL']:.2f}%"
-                if pd.notna(current['%chngDEL'])
+                if pd.notna(current["%chngDEL"])
                 else "N/A"
             )
         )
@@ -581,27 +513,19 @@ def analyzer_page():
 
         if signal == "JACKPOT":
 
-            st.success(
-                f"🟢 JACKPOT — {NAME}"
-            )
+            st.success(f"🟢 JACKPOT — {NAME}")
 
         elif signal == "ACC(G-LZ)":
 
-            st.warning(
-                f"🟡 ACCUMULATION — {NAME}"
-            )
+            st.warning(f"🟡 ACCUMULATION — {NAME}")
 
         elif signal == "BR(G-HZ)":
 
-            st.error(
-                f"🔴 BR / DISTRIBUTION — {NAME}"
-            )
+            st.error(f"🔴 BR / DISTRIBUTION — {NAME}")
 
         else:
 
-            st.info(
-                f"⚪ SIGNAL: {signal}"
-            )
+            st.info(f"⚪ SIGNAL: {signal}")
 
         # ====================================================
         # LATEST DAY DETAIL
@@ -609,9 +533,7 @@ def analyzer_page():
 
         st.divider()
 
-        st.subheader(
-            "📊 Latest Trading Day Detailed Analysis"
-        )
+        st.subheader("📊 Latest Trading Day Detailed Analysis")
 
         current_display = pd.DataFrame({
 
@@ -672,20 +594,13 @@ def analyzer_page():
 
         st.divider()
 
-        st.subheader(
-            "📈 Price, 30 EMA & Signals"
-        )
+        st.subheader("📈 Price, 30 EMA & Signals")
 
-        df_plot = df.sort_values(
-            "Date"
-        ).copy()
+        df_plot = df.sort_values("Date").copy()
 
         df_plot["30EMA"] = (
             df_plot["ClosePrice"]
-            .ewm(
-                span=30,
-                adjust=False
-            )
+            .ewm(span=30, adjust=False)
             .mean()
         )
 
@@ -768,9 +683,7 @@ def analyzer_page():
                 y=1.08
             ),
             xaxis=dict(
-                rangeslider=dict(
-                    visible=True
-                )
+                rangeslider=dict(visible=True)
             ),
             yaxis_title="Price (₹)"
         )
@@ -786,9 +699,7 @@ def analyzer_page():
 
         st.divider()
 
-        st.subheader(
-            "📋 Last 50 Trading Days Analysis"
-        )
+        st.subheader("📋 Last 50 Trading Days Analysis")
 
         df_display = df[
             [
@@ -803,9 +714,7 @@ def analyzer_page():
         ].head(50).copy()
 
         df_display["Date"] = (
-            df_display["Date"].dt.strftime(
-                "%d-%b-%Y"
-            )
+            df_display["Date"].dt.strftime("%d-%b-%Y")
         )
 
         st.dataframe(
@@ -825,18 +734,10 @@ def analyzer_page():
         # DEBUG
         # ====================================================
 
-        with st.expander(
-            "🔧 NSE Data Debug Information"
-        ):
+        with st.expander("🔧 NSE Data Debug Information"):
 
-            st.write(
-                "nselib version: 2.5.1"
-            )
-
-            st.write(
-                "Rows received:",
-                len(df)
-            )
+            st.write("nselib version: 2.5.1")
+            st.write("Rows received:", len(df))
 
             st.write(
                 "Oldest NSE date:",
@@ -848,17 +749,11 @@ def analyzer_page():
                 latest_nse_date.strftime("%d-%b-%Y")
             )
 
-            st.write(
-                "Available columns:",
-                df.columns.tolist()
-            )
+            st.write("Available columns:", df.columns.tolist())
 
     except Exception as exc:
 
-        st.error(
-            f"⚠️ Error fetching NSE data: {exc}"
-        )
-
+        st.error(f"⚠️ Error fetching NSE data: {exc}")
         st.exception(exc)
 
 
@@ -870,7 +765,242 @@ apply_theme()
 
 
 # ============================================================
-# 6. CENTRAL HORIZONTAL NAVIGATION
+# 6. COLOURFUL TOP NAVIGATION CSS
+# ============================================================
+
+st.markdown("""
+<style>
+
+/* ==========================================================
+   TOP NAVIGATION CONTAINER
+   ========================================================== */
+
+[data-testid="stNav"] {
+    background: transparent !important;
+    padding: 8px 4px 14px 4px !important;
+}
+
+/* Navigation links container */
+
+[data-testid="stNav"] [data-testid="stNavLinkContainer"] {
+    gap: 9px !important;
+}
+
+/* ==========================================================
+   COMMON NAVIGATION BUTTON DESIGN
+   ========================================================== */
+
+[data-testid="stNav"] [data-testid="stNavLink"] {
+
+    border-radius: 11px !important;
+
+    padding: 10px 15px !important;
+
+    margin: 3px 2px !important;
+
+    min-height: 43px !important;
+
+    border: 1px solid #d5deeb !important;
+
+    background: #edf2f8 !important;
+
+    color: #26364a !important;
+
+    font-weight: 750 !important;
+
+    font-size: 13px !important;
+
+    transition:
+        all 0.28s ease-in-out !important;
+
+    box-shadow:
+        0 2px 5px rgba(0,0,0,0.06) !important;
+
+}
+
+/* ==========================================================
+   INDIVIDUAL TAB COLOURS
+   ========================================================== */
+
+/* 1. ANALYZER */
+
+[data-testid="stNav"] [data-testid="stNavLink"]:nth-of-type(1) {
+    background: #dbeafe !important;
+    border-color: #93c5fd !important;
+}
+
+/* 2. NEWS */
+
+[data-testid="stNav"] [data-testid="stNavLink"]:nth-of-type(2) {
+    background: #fce7f3 !important;
+    border-color: #f9a8d4 !important;
+}
+
+/* 3. STOCK SCANNER */
+
+[data-testid="stNav"] [data-testid="stNavLink"]:nth-of-type(3) {
+    background: #dcfce7 !important;
+    border-color: #86efac !important;
+}
+
+/* 4. RSI14 BACKTEST */
+
+[data-testid="stNav"] [data-testid="stNavLink"]:nth-of-type(4) {
+    background: #fef3c7 !important;
+    border-color: #fcd34d !important;
+}
+
+/* 5. MINERVINI STAGE */
+
+[data-testid="stNav"] [data-testid="stNavLink"]:nth-of-type(5) {
+    background: #ede9fe !important;
+    border-color: #c4b5fd !important;
+}
+
+/* 6. RESISTANCE TO SUPPORT */
+
+[data-testid="stNav"] [data-testid="stNavLink"]:nth-of-type(6) {
+    background: #ffedd5 !important;
+    border-color: #fdba74 !important;
+}
+
+/* 7. BJ EXPERT SCAN */
+
+[data-testid="stNav"] [data-testid="stNavLink"]:nth-of-type(7) {
+    background: #cffafe !important;
+    border-color: #67e8f9 !important;
+}
+
+/* 8. LONG CONSOLIDATION */
+
+[data-testid="stNav"] [data-testid="stNavLink"]:nth-of-type(8) {
+    background: #f3e8ff !important;
+    border-color: #d8b4fe !important;
+}
+
+/* 9. MULTIBAGGER */
+
+[data-testid="stNav"] [data-testid="stNavLink"]:nth-of-type(9) {
+    background: #fee2e2 !important;
+    border-color: #fca5a5 !important;
+}
+
+/* ==========================================================
+   HOVER EFFECT
+   ========================================================== */
+
+[data-testid="stNav"] [data-testid="stNavLink"]:hover {
+
+    transform: translateY(-4px) scale(1.025) !important;
+
+    box-shadow:
+        0 7px 16px rgba(0,0,0,0.16) !important;
+
+    border-color: #2563eb !important;
+
+    filter: brightness(0.96);
+
+}
+
+/* ==========================================================
+   SELECTED / ACTIVE NAVIGATION TAB
+   ========================================================== */
+
+[data-testid="stNav"] [data-testid="stNavLink"][aria-current="page"],
+[data-testid="stNav"] [data-testid="stNavLink"][aria-selected="true"] {
+
+    background: linear-gradient(
+        135deg,
+        #1565c0,
+        #6d28d9,
+        #9333ea
+    ) !important;
+
+    color: #ffffff !important;
+
+    border: 1px solid #5b21b6 !important;
+
+    font-weight: 800 !important;
+
+    box-shadow:
+        0 5px 15px rgba(91,33,182,0.30) !important;
+
+    transform: translateY(-2px) !important;
+
+}
+
+/* Active tab text */
+
+[data-testid="stNav"] [data-testid="stNavLink"][aria-current="page"] *,
+[data-testid="stNav"] [data-testid="stNavLink"][aria-selected="true"] * {
+
+    color: #ffffff !important;
+
+}
+
+/* ==========================================================
+   ICON STYLING
+   ========================================================== */
+
+[data-testid="stNav"] [data-testid="stNavLink"] svg {
+
+    width: 17px !important;
+    height: 17px !important;
+
+    margin-right: 5px !important;
+
+}
+
+/* ==========================================================
+   NAVIGATION TEXT
+   ========================================================== */
+
+[data-testid="stNav"] [data-testid="stNavLink"] p {
+
+    font-size: 13px !important;
+
+    font-weight: 750 !important;
+
+    margin: 0 !important;
+
+}
+
+/* ==========================================================
+   RESPONSIVE DESIGN
+   ========================================================== */
+
+@media (max-width: 1100px) {
+
+    [data-testid="stNav"] [data-testid="stNavLink"] {
+
+        padding: 8px 10px !important;
+
+        font-size: 12px !important;
+
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    [data-testid="stNav"] [data-testid="stNavLink"] {
+
+        padding: 7px 9px !important;
+
+        margin: 3px !important;
+
+        font-size: 11px !important;
+
+    }
+
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
+# ============================================================
+# 7. CENTRAL HORIZONTAL NAVIGATION
 # ============================================================
 
 pages = [
@@ -881,8 +1011,6 @@ pages = [
         icon="🏠",
         default=True
     ),
-
-    # NEW NEWS MODULE
 
     st.Page(
         "pages/9_Stock_News_Analyzer.py",
@@ -936,7 +1064,7 @@ pages = [
 
 
 # ============================================================
-# 7. RUN NAVIGATION
+# 8. RUN NAVIGATION
 # ============================================================
 
 pg = st.navigation(
