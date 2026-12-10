@@ -1,13 +1,9 @@
-pandas_market_calendars
-streamlit
+streamlit>=1.46.0
 pandas
 numpy
-matplotlib
-nselib==2.5.1
+plotly
+nselib
 yfinance
 requests
 beautifulsoup4
 lxml
-html5lib
-plotly
-scipy
