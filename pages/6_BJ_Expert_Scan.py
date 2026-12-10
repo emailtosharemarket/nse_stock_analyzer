@@ -10,7 +10,7 @@ import streamlit as st
 # PAGE CONFIG
 # ============================================================
 
-from ui_theme import apply_theme, render_navigation, render_hero
+
 
 st.set_page_config(
     page_title="BJ Expert Scan",
@@ -18,8 +18,6 @@ st.set_page_config(
     layout="wide"
 )
 
-apply_theme()
-render_navigation()
 
 # ============================================================
 # TITLE
