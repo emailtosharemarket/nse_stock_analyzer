@@ -423,7 +423,7 @@ with backtest_tab:
 
     bt_symbols_text = st.text_input(
         "Backtest symbols",
-        "RELIANCE,TCS,INFY,HDFCBANK,ICICIBANK",
+        placeholder="RELIANCE,TCS,INFY,HDFCBANK,ICICIBANK",
         key="bt_symbols"
     )
 
