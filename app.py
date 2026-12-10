@@ -27,11 +27,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-    st.Page(
-        "pages/9_Stock_News_Analyzer.py",
-        title="News",
-        icon="📰"
-    ),
+  
 # ============================================================
 # 2. ANALYZER DATA FETCHING
 # ============================================================
