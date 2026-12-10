@@ -640,7 +640,7 @@ def analyzer_page():
                 "%chngACT",
                 "%chngDEL",
                 "REMARKS",
-                "ClosePrice",
+                "ClosePrice",        
                 "%CHANGE",
                 "%DlyQttoTradedQty"
             ]
@@ -699,72 +699,62 @@ def analyzer_page():
 
 apply_theme()
 
-
 # ============================================================
-# 5. CENTRAL TOP NAVIGATION
+# CENTRAL HORIZONTAL NAVIGATION
 # ============================================================
 
-pages = {
+pages = [
 
-    "Stock Analysis": [
+    st.Page(
+        analyzer_page,
+        title="Analyzer",
+        icon="🏠",
+        default=True
+    ),
 
-        st.Page(
-            analyzer_page,
-            title="Analyzer",
-            icon="🏠",
-            default=True
-        ),
+    st.Page(
+        "pages/2_Stock_Scanner.py",
+        title="Stock Scanner",
+        icon="📊"
+    ),
 
-        st.Page(
-            "pages/2_Stock_Scanner.py",
-            title="Stock Scanner",
-            icon="📊"
-        ),
+    st.Page(
+        "pages/3_RSI14_Backtest.py",
+        title="RSI14 Backtest",
+        icon="📈"
+    ),
 
-        st.Page(
-            "pages/3_RSI14_Backtest.py",
-            title="RSI14 Backtest",
-            icon="📈"
-        ),
+    st.Page(
+        "pages/4_Minervini_Stage.py",
+        title="Minervini Stage",
+        icon="🚀"
+    ),
 
-        st.Page(
-            "pages/4_Minervini_Stage.py",
-            title="Minervini Stage",
-            icon="🚀"
-        ),
+    st.Page(
+        "pages/5_Resistance_Became_Support.py",
+        title="Resistance → Support",
+        icon="🎯"
+    ),
 
-        st.Page(
-            "pages/5_Resistance_Became_Support.py",
-            title="Resistance → Support",
-            icon="🎯"
-        ),
+    st.Page(
+        "pages/6_BJ_Expert_Scan.py",
+        title="BJ Expert Scan",
+        icon="💎"
+    ),
 
-        st.Page(
-            "pages/6_BJ_Expert_Scan.py",
-            title="BJ Expert Scan",
-            icon="💎"
-        ),
+    st.Page(
+        "pages/8_Long_Consolidation_Breakout.py",
+        title="Long Consolidation",
+        icon="🧱"
+    ),
 
-        st.Page(
-            "pages/8_Long_Consolidation_Breakout.py",
-            title="Long Consolidation",
-            icon="🧱"
-        ),
+    st.Page(
+        "pages/7_🚀 Multibagger_Early_Detector.py",
+        title="Multibagger Detector",
+        icon="🌱"
+    ),
 
-        st.Page(
-            "pages/7_🚀 Multibagger_Early_Detector.py",
-            title="Multibagger Detector",
-            icon="🌱"
-        ),
-
-    ]
-
-}
-
-
-# ============================================================
-# 6. RUN NAVIGATION AT TOP
-# ============================================================
+]
 
 pg = st.navigation(
     pages,
@@ -772,3 +762,7 @@ pg = st.navigation(
 )
 
 pg.run()
+
+
+
+
