@@ -11,11 +11,10 @@ from breakout_engine import (
     get_nse_universe,
 )
 
-from ui_theme import apply_theme, render_navigation, render_hero
+
 
 st.set_page_config(page_title="Long Consolidation Breakout", page_icon="🚀", layout="wide")
-apply_theme()
-render_navigation()
+
 st.title("🚀 Long Consolidation Breakout Scanner")
 st.caption("Full NSE EQ universe • Daily + Weekly confirmation • 90–120 trading-day bases")
 
