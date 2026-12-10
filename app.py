@@ -1,9 +1,8 @@
 
 # ============================================================
-# 📈 NSE STOCK ANALYZER
-# Jackpot / ACC / BR Signals
-# ============================================================
-# 👤 Developed by SUJOY ROY
+# NSE STOCK ANALYZER
+# Central App + Horizontal Top Navigation
+# Developed by SUJOY ROY
 # ============================================================
 
 import streamlit as st
@@ -14,7 +13,7 @@ import plotly.graph_objects as go
 from datetime import datetime, timedelta
 from nselib import capital_market
 
-from ui_theme import apply_theme, render_navigation, render_hero
+from ui_theme import apply_theme, render_hero
 
 
 # ============================================================
@@ -30,75 +29,15 @@ st.set_page_config(
 
 
 # ============================================================
-# 2. COMMON THEME AND NAVIGATION
-# ============================================================
-
-apply_theme()
-
-render_navigation(active="Analyzer")
-
-
-# ============================================================
-# 3. HERO SECTION
-# ============================================================
-
-render_hero(
-    "📊 NSE STOCK ANALYZER",
-    "Market signals • Technical screening • Backtesting • Breakout research"
-)
-
-
-# ============================================================
-# 4. SIGNAL LOGIC
-# ============================================================
-
-with st.container(border=True):
-
-    st.markdown("### 📌 Signal Logic")
-
-    col1, col2, col3, col4 = st.columns(4)
-
-    with col1:
-        st.success("🟢 JACKPOT")
-        st.caption("Delivery ↑ + ACTION ↑")
-
-    with col2:
-        st.warning("🟡 ACC (G-LZ)")
-        st.caption("Delivery ↑ + ACTION ↓")
-
-    with col3:
-        st.error("🔴 BR (G-HZ)")
-        st.caption("Delivery ↓ + ACTION ↑")
-
-    with col4:
-        st.info("⚪ NA")
-        st.caption("Delivery ↓ + ACTION ↓")
-
-
-# ============================================================
-# 5. STOCK SYMBOL INPUT
-# ============================================================
-
-st.markdown("### 🔎 Stock Analysis")
-
-NAME = st.text_input(
-    "**Enter NSE Stock Symbol:**",
-    placeholder="e.g. TCS, INFY, RELIANCE"
-).strip().upper()
-
-
-# ============================================================
-# 6. NSE DATA FETCHING FUNCTION
+# 2. ANALYZER DATA FETCHING
 # ============================================================
 
 def fetch_nse_data(symbol):
 
     today = datetime.now().date()
-
     start_date = today - timedelta(days=190)
 
     all_data = []
-
     current_start = start_date
 
     while current_start <= today:
@@ -112,7 +51,6 @@ def fetch_nse_data(symbol):
         to_date = current_end.strftime("%d-%m-%Y")
 
         try:
-
             temp = capital_market.price_volume_and_deliverable_position_data(
                 symbol=symbol,
                 from_date=from_date,
@@ -122,11 +60,9 @@ def fetch_nse_data(symbol):
             if temp is not None and not temp.empty:
                 all_data.append(temp.copy())
 
-        except Exception as e:
-
+        except Exception as exc:
             st.warning(
-                f"⚠️ NSE request failed for "
-                f"{from_date} → {to_date}: {e}"
+                f"NSE request failed for {from_date} to {to_date}: {exc}"
             )
 
         current_start = current_end + timedelta(days=1)
@@ -134,13 +70,9 @@ def fetch_nse_data(symbol):
     if not all_data:
         return pd.DataFrame()
 
-    df = pd.concat(
-        all_data,
-        ignore_index=True
-    )
+    df = pd.concat(all_data, ignore_index=True)
 
     if "Date" in df.columns:
-
         df["Date"] = pd.to_datetime(
             df["Date"],
             errors="coerce",
@@ -156,40 +88,99 @@ def fetch_nse_data(symbol):
 
 
 # ============================================================
-# 7. MAIN ANALYSIS
+# 3. ANALYZER PAGE
 # ============================================================
 
-if NAME:
+def analyzer_page():
+
+    render_hero(
+        "📊 NSE STOCK ANALYZER",
+        "Market signals • Technical screening • Backtesting • Breakout research"
+    )
+
+    # --------------------------------------------------------
+    # SIGNAL LOGIC
+    # --------------------------------------------------------
+
+    st.markdown("### 📌 Signal Logic")
+
+    c1, c2, c3, c4 = st.columns(4)
+
+    with c1:
+        st.success("🟢 JACKPOT")
+        st.caption("Delivery above average + ACTION above average")
+
+    with c2:
+        st.warning("🟡 ACC (G-LZ)")
+        st.caption("Delivery above average + ACTION below average")
+
+    with c3:
+        st.error("🔴 BR (G-HZ)")
+        st.caption("Delivery below average + ACTION above average")
+
+    with c4:
+        st.info("⚪ NA")
+        st.caption("Delivery below average + ACTION below average")
+
+    # --------------------------------------------------------
+    # STOCK INPUT
+    # --------------------------------------------------------
+
+    st.markdown("### 🔎 Stock Analysis")
+
+    NAME = st.text_input(
+        "Enter NSE Stock Symbol",
+        placeholder="e.g. TCS, INFY, RELIANCE",
+        key="analyzer_symbol"
+    ).strip().upper()
+
+    if not NAME:
+        st.info("Enter an NSE stock symbol to begin analysis.")
+        return
+
+    # --------------------------------------------------------
+    # FETCH DATA
+    # --------------------------------------------------------
 
     try:
 
         with st.spinner(f"Fetching NSE data for {NAME}..."):
-
             df = fetch_nse_data(NAME)
 
         if df.empty:
-
-            st.error("❌ No NSE data received.")
-            st.stop()
+            st.error("No NSE data received for this symbol.")
+            return
 
         # ----------------------------------------------------
         # DATE CLEANING
         # ----------------------------------------------------
 
-        if "Date" in df.columns:
+        df.columns = (
+            df.columns.astype(str)
+            .str.replace(" ", "", regex=True)
+            .str.strip()
+        )
 
-            df["Date"] = pd.to_datetime(
-                df["Date"],
-                errors="coerce",
-                dayfirst=True
-            )
+        if "Date" not in df.columns:
+            st.error("Date column was not found in NSE data.")
+            return
 
-            df = df.dropna(subset=["Date"])
+        df["Date"] = pd.to_datetime(
+            df["Date"],
+            errors="coerce",
+            dayfirst=True
+        )
+
+        df = df.dropna(subset=["Date"])
 
         df = df.sort_values(
             "Date",
             ascending=False
         ).reset_index(drop=True)
+
+        if df.empty:
+            st.error("No valid trading dates were received.")
+            return
 
         latest_nse_date = df["Date"].max()
         oldest_nse_date = df["Date"].min()
@@ -198,16 +189,6 @@ if NAME:
             f"📅 NSE data received: "
             f"{oldest_nse_date.strftime('%d-%b-%Y')} → "
             f"{latest_nse_date.strftime('%d-%b-%Y')}"
-        )
-
-        # ----------------------------------------------------
-        # COLUMN CLEANING
-        # ----------------------------------------------------
-
-        df.columns = (
-            df.columns.astype(str)
-            .str.replace(" ", "", regex=True)
-            .str.strip()
         )
 
         # ----------------------------------------------------
@@ -230,18 +211,11 @@ if NAME:
         )
 
         if volume_col is None:
-
             st.error(
-                "❌ Total traded quantity column "
-                "was not found in NSE response."
+                "Total traded quantity column was not found."
             )
-
-            st.write(
-                "Available columns:",
-                df.columns.tolist()
-            )
-
-            st.stop()
+            st.write("Available columns:", df.columns.tolist())
+            return
 
         df.rename(
             columns={
@@ -268,20 +242,13 @@ if NAME:
         ]
 
         if missing_cols:
-
             st.error(
-                f"❌ Missing required NSE columns: {missing_cols}"
+                f"Missing required NSE columns: {missing_cols}"
             )
-
-            st.write(
-                "Available columns:",
-                df.columns.tolist()
-            )
-
-            st.stop()
+            st.write("Available columns:", df.columns.tolist())
+            return
 
         df = df[required_cols].copy()
-
         df["Symbol"] = NAME
 
         df.replace(
@@ -322,12 +289,16 @@ if NAME:
             ascending=False
         ).reset_index(drop=True)
 
+        if df.empty:
+            st.error("No valid NSE records available.")
+            return
+
         df["No.ofTrades"] = (
             df["No.ofTrades"].replace(0, np.nan)
         )
 
         # ====================================================
-        # 8. ACTION CALCULATION
+        # ACTION CALCULATION
         # ====================================================
 
         df["ACTION"] = (
@@ -336,56 +307,42 @@ if NAME:
         ).round(2)
 
         avgACTION = df["ACTION"].mean(skipna=True)
-
-        avgDEL = df["%DlyQttoTradedQty"].mean(
-            skipna=True
-        )
+        avgDEL = df["%DlyQttoTradedQty"].mean(skipna=True)
 
         df["avgACTION"] = round(avgACTION, 2)
-
         df["avg%DEL"] = round(avgDEL, 2)
 
         # ====================================================
-        # 9. PERCENTAGE CHANGE CALCULATION
+        # PERCENTAGE CHANGE
         # ====================================================
 
-        df["%chngACT"] = (
-
-            (
+        if pd.notna(avgACTION) and avgACTION != 0:
+            df["%chngACT"] = (
                 (df["ACTION"] - avgACTION) /
                 avgACTION * 100
             ).round(2)
+        else:
+            df["%chngACT"] = np.nan
 
-            if pd.notna(avgACTION) and avgACTION != 0
-            else np.nan
-        )
-
-        df["%chngDEL"] = (
-
-            (
-                (
-                    df["%DlyQttoTradedQty"] - avgDEL
-                ) / avgDEL * 100
+        if pd.notna(avgDEL) and avgDEL != 0:
+            df["%chngDEL"] = (
+                (df["%DlyQttoTradedQty"] - avgDEL) /
+                avgDEL * 100
             ).round(2)
-
-            if pd.notna(avgDEL) and avgDEL != 0
-            else np.nan
-        )
+        else:
+            df["%chngDEL"] = np.nan
 
         # ====================================================
-        # 10. PRICE CHANGE CALCULATION
+        # PRICE CHANGE
         # ====================================================
 
         df["SHIFT"] = df["ClosePrice"].shift(1)
 
         df["%iCHANGE"] = (
-
             (
-                (
-                    df["SHIFT"] - df["ClosePrice"]
-                ) / df["ClosePrice"] * 100
+                (df["SHIFT"] - df["ClosePrice"]) /
+                df["ClosePrice"] * 100
             ).round(2)
-
         )
 
         df["%CHANGE"] = (
@@ -393,7 +350,7 @@ if NAME:
         )
 
         # ====================================================
-        # 11. JACKPOT / ACC / BR SIGNAL GENERATION
+        # SIGNAL GENERATION
         # ====================================================
 
         conditions = [
@@ -431,28 +388,18 @@ if NAME:
         )
 
         # ====================================================
-        # 12. LATEST TRADING DAY
+        # LATEST TRADING DAY
         # ====================================================
 
-        if df.empty:
-            st.error("No valid trading records available.")
-            st.stop()
-
         current = df.iloc[0]
-
         current_date = current["Date"]
 
-        st.markdown("---")
-
+        st.divider()
         st.subheader("📌 Latest NSE Trading Day")
 
         st.success(
             f"📅 {current_date.strftime('%d-%b-%Y')}"
         )
-
-        # ----------------------------------------------------
-        # METRIC CARDS
-        # ----------------------------------------------------
 
         c1, c2, c3, c4, c5 = st.columns(5)
 
@@ -502,44 +449,29 @@ if NAME:
         )
 
         # ----------------------------------------------------
-        # SIGNAL DISPLAY
+        # SIGNAL RESULT
         # ----------------------------------------------------
 
         signal = current["REMARKS"]
 
         if signal == "JACKPOT":
-
-            st.success(
-                f"🟢 JACKPOT — {NAME}"
-            )
+            st.success(f"🟢 JACKPOT — {NAME}")
 
         elif signal == "ACC(G-LZ)":
-
-            st.warning(
-                f"🟡 ACCUMULATION — {NAME}"
-            )
+            st.warning(f"🟡 ACCUMULATION — {NAME}")
 
         elif signal == "BR(G-HZ)":
-
-            st.error(
-                f"🔴 BR / DISTRIBUTION — {NAME}"
-            )
+            st.error(f"🔴 BR / DISTRIBUTION — {NAME}")
 
         else:
-
-            st.info(
-                f"⚪ SIGNAL: {signal}"
-            )
+            st.info(f"⚪ SIGNAL: {signal}")
 
         # ====================================================
-        # 13. DETAILED LATEST DAY ANALYSIS
+        # LATEST DAY DETAIL
         # ====================================================
 
-        st.markdown("---")
-
-        st.subheader(
-            "📊 Latest Trading Day Detailed Analysis"
-        )
+        st.divider()
+        st.subheader("📊 Latest Trading Day Detailed Analysis")
 
         current_display = pd.DataFrame({
 
@@ -586,7 +518,6 @@ if NAME:
             "SIGNAL": [
                 current["REMARKS"]
             ]
-
         })
 
         st.dataframe(
@@ -596,18 +527,13 @@ if NAME:
         )
 
         # ====================================================
-        # 14. PRICE, 30 EMA AND SIGNAL CHART
+        # PRICE + 30 EMA + SIGNAL CHART
         # ====================================================
 
-        st.markdown("---")
+        st.divider()
+        st.subheader("📈 Price, 30 EMA & Signals")
 
-        st.subheader(
-            "📈 Price, 30 EMA & Signals"
-        )
-
-        df_plot = df.sort_values(
-            "Date"
-        ).copy()
+        df_plot = df.sort_values("Date").copy()
 
         df_plot["30EMA"] = (
             df_plot["ClosePrice"]
@@ -617,22 +543,15 @@ if NAME:
 
         fig = go.Figure()
 
-        # CLOSE PRICE
-
         fig.add_trace(
             go.Scatter(
                 x=df_plot["Date"],
                 y=df_plot["ClosePrice"],
                 mode="lines",
                 name="Close Price",
-                line=dict(
-                    width=2.5,
-                    color="#2563eb"
-                )
+                line=dict(width=2.5, color="#2563eb")
             )
         )
-
-        # 30 EMA
 
         fig.add_trace(
             go.Scatter(
@@ -648,16 +567,10 @@ if NAME:
             )
         )
 
-        # SIGNAL COLORS
-
         signal_colors = {
-
             "JACKPOT": "#16a34a",
-
             "ACC(G-LZ)": "#eab308",
-
             "BR(G-HZ)": "#dc2626"
-
         }
 
         for label, color in signal_colors.items():
@@ -672,7 +585,6 @@ if NAME:
                     y=temp["ClosePrice"],
                     mode="markers",
                     name=label,
-
                     marker=dict(
                         color=color,
                         size=9,
@@ -681,7 +593,6 @@ if NAME:
                             width=1
                         )
                     ),
-
                     hovertemplate=(
                         "Date: %{x|%d-%b-%Y}"
                         "<br>Price: ₹%{y:.2f}"
@@ -691,35 +602,24 @@ if NAME:
             )
 
         fig.update_layout(
-
             title=f"{NAME} – Close Price, 30 EMA & Signals",
-
             template="plotly_white",
-
             height=520,
-
             hovermode="x unified",
-
             margin=dict(
                 l=15,
                 r=15,
                 t=55,
                 b=15
             ),
-
             legend=dict(
                 orientation="h",
                 y=1.08
             ),
-
             xaxis=dict(
-                rangeslider=dict(
-                    visible=True
-                )
+                rangeslider=dict(visible=True)
             ),
-
             yaxis_title="Price (₹)"
-
         )
 
         st.plotly_chart(
@@ -728,17 +628,13 @@ if NAME:
         )
 
         # ====================================================
-        # 15. LAST 50 TRADING DAYS ANALYSIS
+        # LAST 50 TRADING DAYS
         # ====================================================
 
-        st.markdown("---")
-
-        st.subheader(
-            "📋 Last 50 Trading Days Analysis"
-        )
+        st.divider()
+        st.subheader("📋 Last 50 Trading Days Analysis")
 
         df_display = df[
-
             [
                 "Date",
                 "%chngACT",
@@ -748,7 +644,6 @@ if NAME:
                 "%CHANGE",
                 "%DlyQttoTradedQty"
             ]
-
         ].head(50).copy()
 
         df_display["Date"] = (
@@ -756,39 +651,26 @@ if NAME:
         )
 
         st.dataframe(
-
             df_display.style.background_gradient(
                 cmap="coolwarm",
-
                 subset=[
                     "%chngACT",
                     "%chngDEL",
                     "%DlyQttoTradedQty"
                 ]
             ),
-
             use_container_width=True,
-
             hide_index=True
-
         )
 
         # ====================================================
-        # 16. DEBUG INFORMATION
+        # DEBUG
         # ====================================================
 
-        with st.expander(
-            "🔧 NSE Data Debug Information"
-        ):
+        with st.expander("🔧 NSE Data Debug Information"):
 
-            st.write(
-                "nselib version: 2.5.1"
-            )
-
-            st.write(
-                "Rows received:",
-                len(df)
-            )
+            st.write("nselib version: 2.5.1")
+            st.write("Rows received:", len(df))
 
             st.write(
                 "Oldest NSE date:",
@@ -805,16 +687,88 @@ if NAME:
                 df.columns.tolist()
             )
 
-    except Exception as e:
+    except Exception as exc:
 
-        st.error(
-            f"⚠️ Error fetching NSE data: {e}"
-        )
+        st.error(f"⚠️ Error fetching NSE data: {exc}")
+        st.exception(exc)
 
-        st.exception(e)
 
-else:
+# ============================================================
+# 4. GLOBAL THEME
+# ============================================================
 
-    st.info(
-        "Please enter a valid NSE stock symbol to begin."
-    )
+apply_theme()
+
+
+# ============================================================
+# 5. CENTRAL TOP NAVIGATION
+# ============================================================
+
+pages = {
+
+    "Stock Analysis": [
+
+        st.Page(
+            analyzer_page,
+            title="Analyzer",
+            icon="🏠",
+            default=True
+        ),
+
+        st.Page(
+            "pages/2_Stock_Scanner.py",
+            title="Stock Scanner",
+            icon="📊"
+        ),
+
+        st.Page(
+            "pages/3_RSI14_Backtest.py",
+            title="RSI14 Backtest",
+            icon="📈"
+        ),
+
+        st.Page(
+            "pages/4_Minervini_Stage.py",
+            title="Minervini Stage",
+            icon="🚀"
+        ),
+
+        st.Page(
+            "pages/5_Resistance_Became_Support.py",
+            title="Resistance → Support",
+            icon="🎯"
+        ),
+
+        st.Page(
+            "pages/6_BJ_Expert_Scan.py",
+            title="BJ Expert Scan",
+            icon="💎"
+        ),
+
+        st.Page(
+            "pages/8_Long_Consolidation_Breakout.py",
+            title="Long Consolidation",
+            icon="🧱"
+        ),
+
+        st.Page(
+            "pages/7_🚀 Multibagger_Early_Detector.py",
+            title="Multibagger Detector",
+            icon="🌱"
+        ),
+
+    ]
+
+}
+
+
+# ============================================================
+# 6. RUN NAVIGATION AT TOP
+# ============================================================
+
+pg = st.navigation(
+    pages,
+    position="top"
+)
+
+pg.run()
