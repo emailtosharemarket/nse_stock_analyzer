@@ -1,22 +1,23 @@
 
-import os
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from pathlib import Path
 
 
 def download_filename(original_filename):
+    """
+    Generate filename in this format:
+    Stock_Analysis_DDMMYYYY_HHMMSS.csv
+    """
 
-    name, extension = os.path.splitext(
-        original_filename
-    )
+    # Indian Standard Time
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
 
-    # Get current Indian Standard Time
-    indian_time = datetime.now(
-        ZoneInfo("Asia/Kolkata")
-    )
+    timestamp = now.strftime("%d%m%Y_%H%M%S")
 
-    timestamp = indian_time.strftime(
-        "%d%m%Y%H%M%S"
-    )
+    path = Path(original_filename)
 
-    return f"{name}_{timestamp}{extension}"
+    filename = path.stem
+    extension = path.suffix
+
+    return f"{filename}_{timestamp}{extension}"
